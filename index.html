@@ -1,0 +1,888 @@
+<meta charset="utf-8">
+<title>Business Final Drill</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one narrow study column, tabs on top, sessions as a list; same visual family as the revision sheets */
+:root{
+  --bg:#F2F3EF; --surface:#FFFFFF; --ink:#161B1A; --muted:#5E6866; --line:#D7DBD6; --line-strong:#B9C0BB;
+  --accent:#12514E; --accent-ink:#FFFFFF; --accent-soft:#DCEBE8;
+  --ok:#1F6B3A; --ok-soft:#DDEFE1; --bad:#A6392B; --bad-soft:#F5E0DC; --warn:#8A5A00; --warn-soft:#F6EBD2;
+  --display:'Archivo',"Helvetica Neue",Arial,sans-serif; --body:'IBM Plex Sans',system-ui,-apple-system,"Segoe UI",sans-serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111514; --surface:#1A201F; --ink:#E7ECEA; --muted:#9AA5A2; --line:#2C3533; --line-strong:#3E4946;
+  --accent:#5FB3AC; --accent-ink:#0E1413; --accent-soft:#1E3533;
+  --ok:#6FCF8E; --ok-soft:#1C3324; --bad:#F08A7C; --bad-soft:#3A2220; --warn:#E6B65C; --warn-soft:#362B16; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111514; --surface:#1A201F; --ink:#E7ECEA; --muted:#9AA5A2; --line:#2C3533; --line-strong:#3E4946;
+  --accent:#5FB3AC; --accent-ink:#0E1413; --accent-soft:#1E3533;
+  --ok:#6FCF8E; --ok-soft:#1C3324; --bad:#F08A7C; --bad-soft:#3A2220; --warn:#E6B65C; --warn-soft:#362B16; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 60px}
+header h1{font-family:var(--display);font-weight:800;font-size:28px;margin:0;letter-spacing:-.01em;text-wrap:balance}
+header .meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-top:4px;color:var(--muted);font-size:13px}
+.count{font-family:var(--mono);color:var(--accent);font-weight:500}
+nav.tabs{display:flex;gap:4px;margin:18px 0 18px;border-bottom:1px solid var(--line);overflow-x:auto}
+nav.tabs button{background:none;border:0;padding:10px 12px 12px;margin-bottom:-1px;border-bottom:2px solid transparent;color:var(--muted);font:500 14px var(--body);cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+button{font-family:var(--body)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);padding:9px 14px;border-radius:8px;font-size:14px;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:18px}
+.mode{text-align:left;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:10px;padding:12px 14px;cursor:pointer}
+.mode h3{font-family:var(--display);font-size:16px;margin:0 0 3px}
+.mode .muted{font-size:13px}
+.mode.primary{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.muted{color:var(--muted)}
+.builder{border:1px solid var(--line-strong);background:var(--surface);border-radius:12px;padding:14px 16px;margin-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{border:1px solid var(--line-strong);background:transparent;color:var(--ink);border-radius:999px;padding:7px 11px;font-size:14px;cursor:pointer;min-width:44px}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.quick,.go{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.go{margin-top:12px}
+.go .muted{font-size:13px}
+.sessions{display:flex;flex-direction:column;gap:6px}
+.session{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:9px 12px;cursor:pointer}
+.session .num{font-family:var(--mono);font-size:13px;color:var(--accent)}
+.session .name{font-weight:500;font-size:14px}
+.session .bar{display:flex;height:4px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}
+.session .bar i{display:block;background:var(--ok)} .session .bar i.bad{background:var(--bad)}
+.session .best{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;min-width:0}
+.fix{color:var(--bad)}
+h2.sec{font-family:var(--display);font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
+.pbar{height:4px;background:var(--line);border-radius:3px;margin:8px 0 16px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--accent);width:0}
+.stem{font-size:18px;font-weight:600;margin:0 0 14px;text-wrap:pretty}
+.opts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.opt{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;width:100%;text-align:left;padding:11px 13px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:8px;font-size:15px;line-height:1.4;cursor:pointer}
+.opt .l{font-family:var(--mono);font-size:13px;color:var(--muted);padding-top:1px}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)} .opt.wrong{border-color:var(--bad);background:var(--bad-soft)} .opt.dim{opacity:.55}
+.opt:disabled{cursor:default}
+.feedback{margin-top:14px;padding:12px 14px;border-radius:8px;border:1px solid var(--line)}
+.feedback.ok{background:var(--ok-soft);border-color:var(--ok)} .feedback.bad{background:var(--bad-soft);border-color:var(--bad)}
+.feedback b{display:block;margin-bottom:3px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#star[aria-pressed="true"]{border-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
+.hint{font-size:12px;color:var(--muted);margin-top:12px}
+.score{display:flex;align-items:baseline;gap:6px;margin:6px 0}.score .big{font-family:var(--display);font-size:46px;font-weight:800}.score .of{font-size:18px;color:var(--muted)}
+.misses{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.miss{border:1px solid var(--line);border-left:3px solid var(--bad);background:var(--surface);border-radius:8px;padding:11px 13px}
+.miss.starred{border-left-color:var(--warn)}
+.miss .q{font-weight:600} .miss .a b{color:var(--ok)} .miss .e{color:var(--muted);font-size:14px;margin-top:3px}
+.card{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.tag{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:20px;font-weight:600;margin-right:6px}
+.tag.dev{background:var(--accent-soft);color:var(--accent)} .tag.user{background:var(--warn-soft);color:var(--warn)} .tag.tool{background:var(--line);color:var(--ink)}
+.card h3{font-size:16px;margin:8px 0 6px;text-wrap:pretty}
+.card ol,.card ul{margin:6px 0 6px 20px;padding:0}.card li{margin:3px 0}
+.model{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.crit{background:var(--warn-soft);border-radius:8px;padding:8px 11px;margin-top:8px;font-size:14px}
+.tips p,.tips li{max-width:66ch}
+.box{border:1px solid var(--accent);background:var(--accent-soft);border-radius:10px;padding:12px 14px;margin:10px 0}
+.box.warn{border-color:var(--warn);background:var(--warn-soft)}
+table.mini{border-collapse:collapse;width:100%;font-size:14px}
+table.mini td,table.mini th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+table.mini th{background:var(--accent-soft)}
+.tw{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Business Final Drill</h1>
+  <div class="meta"><span>Introduction to Business Management · Prof. Romo · Sessions 1 to 25</span><span class="count" id="countdown"></span><span id="sync"></span></div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="home" aria-selected="true">Drill</button>
+  <button role="tab" data-tab="open" aria-selected="false">Essay questions</button>
+  <button role="tab" data-tab="tips" aria-selected="false">How the final works</button>
+</nav>
+
+<section id="home">
+  <div class="builder">
+    <h2 class="sec" style="margin-top:0">Custom drill</h2>
+    <p class="muted" style="margin:0 0 8px">Tap the sessions you want, then pick 10 or 20 questions. Never-seen questions come first.</p>
+    <div class="chips" id="chips"></div>
+    <div class="quick"><button class="btn" data-g="all">All</button><button class="btn" data-g="1-8">S1 to S8</button><button class="btn" data-g="11-15">S11 to S15</button><button class="btn" data-g="16-20">S16 to S20</button><button class="btn" data-g="21-25">S21 to S25</button><button class="btn" data-g="none">Clear</button></div>
+    <div class="go"><button class="btn primary" id="go10">Start 10 questions</button><button class="btn primary" id="go20">Start 20 questions</button><span class="muted" id="pick-n"></span></div>
+  </div>
+  <div class="modes">
+    <button class="mode primary" id="mode-mix"><h3>Mixed 20</h3><span class="muted" id="mix-desc">20 questions from all new sessions, never-seen ones first</span></button>
+    <button class="mode" id="mode-weak"><h3>Weak and starred <span id="weak-n"></span></h3><span class="muted">Every miss not fixed yet, plus your starred ones</span></button>
+    <button class="mode" id="mode-all"><h3>Everything</h3><span class="muted" id="all-desc"></span></button>
+  </div>
+  <h2 class="sec">By session</h2>
+  <div class="sessions" id="sessions"></div>
+</section>
+
+<section id="quiz" hidden>
+  <div class="qhead"><span id="qlabel"></span><button class="btn" id="quit">Stop</button></div>
+  <div class="pbar"><i id="pbar"></i></div>
+  <p class="stem" id="stem"></p>
+  <ul class="opts" id="opts"></ul>
+  <div class="feedback" id="feedback" hidden><b id="verdict"></b><span id="explain"></span></div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn primary" id="next" hidden>Next</button>
+    <button class="btn" id="star" aria-pressed="false" title="Star (key S): goes to Weak and starred">☆ Star</button>
+  </div>
+  <div class="hint">Keys: 1 to 4 or A to D to answer · Enter for next · S to star</div>
+</section>
+
+<section id="results" hidden>
+  <div class="muted" id="rlabel"></div>
+  <div class="score"><span class="big" id="rscore"></span><span class="of" id="rof"></span></div>
+  <p id="rverdict"></p>
+  <div class="row">
+    <button class="btn primary" id="retry">Retry misses and starred</button>
+    <button class="btn" id="again">Same mode again</button>
+    <button class="btn" id="back">Back to sessions</button>
+  </div>
+  <div class="misses" id="misses"></div>
+</section>
+
+<section id="open" hidden>
+  <div class="box warn"><b>First read the question.</b> "An AI company" usually means a company that <b>builds</b> AI (Anthropic, OpenAI, Mistral). A company that <b>uses</b> AI (Netflix, Salesforce, Uber) is a different case. If the wording is unclear, say in your first sentence which one you analyse and why, then add one line on the other reading.</div>
+  <p class="muted">Plan each answer on paper in 5 minutes, then open the model plan and compare. Mark it so it comes back if you need it.</p>
+  <div id="openlist"></div>
+</section>
+
+<section id="tips" hidden class="tips">
+  <h2 class="sec">What we know about the final</h2>
+  <div class="tw"><table class="mini">
+    <tr><th>When</th><td>Friday 11 December 2026, 12:00, T-03.01 (Session 30)</td></tr>
+    <tr><th>Weight</th><td>50 % of the course. You need at least 40 % on the final itself to pass.</td></tr>
+    <tr><th>Format (syllabus)</th><td>Essay questions and semi-structured questions: use of the tools and frameworks from class, plus your own elaboration and critical thinking.</td></tr>
+    <tr><th>New topics</th><td>Module 3, organization and leadership (S11 to S15) · Module 4, functional areas (S16 to S22) · Module 5, digital and global (S23 to S25).</td></tr>
+    <tr><th>Open question (Romo, 25 Nov)</th><td><b>Human resources</b> (S20) and <b>finance: how to create revenue, the business model</b> (S19, S23, S24, plus the Business Model Canvas from S6). Not marketing. The HR and Finance essays come first in the Essay tab.</td></tr>
+    <tr><th>MCQ part (Romo, 25 Nov)</th><td>Every topic of the course; he writes them with ChatGPT. This drill covers S1 to S8 and S11 to S25, 15 questions each.</td></tr>
+  </table></div>
+
+  <h2 class="sec">A plan that works for any essay question</h2>
+  <ol>
+    <li><b>Say what you analyse.</b> Name the company and, for "AI company", whether it builds or uses AI.</li>
+    <li><b>Name the tool in one line.</b> "The McKinsey 7S says seven elements must be aligned."</li>
+    <li><b>Apply every element</b> of the tool to the company, one concrete fact each. Do not skip an element.</li>
+    <li><b>Critical thinking.</b> Find one tension or limit: where the elements clash, or what the tool misses.</li>
+    <li><b>Conclude with a recommendation</b> in two sentences.</li>
+  </ol>
+  <div class="box"><b>Your midterm lesson (15 out of 20).</b> The answer itself was fine, but you analysed a company that <b>uses</b> AI when the question meant a company that <b>develops</b> AI. One sentence at the start, "I read 'AI company' as a firm that builds AI models, such as Anthropic", protects you either way.</div>
+
+  <h2 class="sec">Tools from the new sessions, in one line each</h2>
+  <div class="tw"><table class="mini">
+    <tr><th>Tool</th><th>Session</th><th>Use it for</th></tr>
+    <tr><td>Board, fiduciary duties, four pillars</td><td>S11</td><td>Governance questions, startup vs corporate</td></tr>
+    <tr><td>McKinsey 7S, four pillars of implementation</td><td>S12</td><td>Why a strategy fails in execution</td></tr>
+    <tr><td>Structure types, four criteria</td><td>S13</td><td>Which structure fits the strategy</td></tr>
+    <tr><td>Five elements, six culture types</td><td>S14</td><td>Describe and judge a culture</td></tr>
+    <tr><td>Choices and consequences, value loop</td><td>S15</td><td>Why a business model is hard to copy</td></tr>
+    <tr><td>STP, customer journey, CAC and CLV</td><td>S16</td><td>Marketing plan</td></tr>
+    <tr><td>Sales funnel, support vs success</td><td>S17</td><td>Sales and retention</td></tr>
+    <tr><td>Innovation types, Agile / Lean / Waterfall</td><td>S18</td><td>R&D and product questions</td></tr>
+    <tr><td>Break-even, three statements, financing</td><td>S19</td><td>Numbers and funding choices</td></tr>
+    <tr><td>Employee lifecycle, EVP</td><td>S20</td><td>Talent problems</td></tr>
+    <tr><td>Legal areas, compliance as risk</td><td>S21</td><td>Risks for a firm</td></tr>
+    <tr><td>IT vs IS, system types</td><td>S22</td><td>Technology inside a firm</td></tr>
+    <tr><td>Growth vs scaling, SaaS metrics, PMF</td><td>S23</td><td>Can this business scale?</td></tr>
+    <tr><td>Subscription analysis, gig platform analysis</td><td>S24</td><td>Platform and subscription models</td></tr>
+    <tr><td>Entry modes, CAGE, ADDING, integration grid</td><td>S25</td><td>Going abroad</td></tr>
+  </table></div>
+</section>
+</div>
+
+<script type="application/json" id="qdata">[
+["s11", "Corporate governance is best defined as:", ["The system of rules, practices and processes by which a company is directed and controlled", "The day-to-day running of operations led by the COO", "The set of laws a company must follow to avoid fines", "The process of raising capital on the stock market"], 0, "Goals: align management and stakeholders; transparency, accountability, fairness; long-term value."],
+["s11", "The fiduciary duty of loyalty means:", ["Acting in the organization's best interest", "Using company assets prudently", "Following the laws and the bylaws", "Attending every board meeting"], 0, "Care = use assets prudently. Loyalty = best interest of the organization. Obedience = follow laws and bylaws."],
+["s11", "Which is a good governance practice from the slides?", ["Separating the CEO and Chair roles", "Letting the CEO also chair the board", "Choosing board members with the same background", "Limiting reporting to shareholders"], 0, "Good practice: independent and diverse members, separate CEO and Chair, transparent reporting, engaged shareholders."],
+["s11", "The board's main role ('oversight, insight, foresight') is:", ["Strategic oversight and risk control", "Operational management and execution", "Selling to the largest clients", "Writing the code of conduct alone"], 0, "The CEO and executives run operations; the board oversees strategy and risk."],
+["s11", "The OpenAI crisis (November 2023) shows that:", ["A board that ignores key stakeholders fails, even with formal power", "A board should always obey its largest investor", "A board cannot remove a CEO", "Employees have no influence on governance"], 0, "17 Nov the board fired Altman without consulting Microsoft; 700+ employees threatened to leave; he was back on 21 Nov and the board was reshuffled."],
+["s11", "In startups, ownership and management are usually clearly separated.", ["True", "False"], 1, "In startups they are blurred. Large corporates have clear roles but agency problems."],
+["s11", "A DAO is governed by:", ["Blockchain smart contracts", "A consortium of rival firms", "An independent board", "A public regulator"], 0, "Plus: democratic, 'code = governance'. Minus: unclear legal status, code bugs, low voter turnout."],
+["s12", "According to Fortune (slides), what share of strategies are executed well?", ["Under 10 %", "About 30 %", "About 50 %", "Over 70 %"], 0, "And in 70 % of failures the problem is execution, not the strategy."],
+["s12", "In the McKinsey 7S, the 'hard' S are:", ["Strategy, structure, systems", "Shared values, style, staff", "Skills, staff, strategy", "Structure, style, systems"], 0, "Hard S are easier to change. Soft S: shared values, style, staff, skills."],
+["s12", "What sits at the centre of the 7S model?", ["Shared values", "Strategy", "Structure", "Skills"], 0, "Fix gaps starting from shared values."],
+["s12", "The COO's role is to:", ["Run day-to-day operations and turn the CEO's direction into results", "Set the vision, mission and strategy", "Chair the board of directors", "Represent the shareholders"], 0, "The CEO sets direction and links board and management; the COO executes."],
+["s12", "Oracle's turnaround (1992 to 1997) came mainly from:", ["Better execution by COO Ray Lane", "A completely new strategy", "Cutting R&D", "Moving into consumer hardware"], 0, "Revenue went from $1.8 bn to $5.7 bn. Visionary CEO plus execution COO."],
+["s12", "'Strategy formulation is enough if the plan is good.'", ["True", "False"], 1, "The slides say the opposite: without alignment, there is no strategy."],
+["s12", "The four pillars of implementation are structure, people, management systems and:", ["Culture", "Marketing", "Finance", "Technology"], 0, "Management Analysis Center model."],
+["s13", "A low-cost strategy fits which structure (Porter)?", ["Efficiency orientation: central authority, standard procedures, close supervision", "Learning orientation: flexible, rewards creativity", "Matrix with dual reporting", "Holacracy with self-organizing circles"], 0, "Differentiation fits the learning orientation. A mismatch is a weakness."],
+["s13", "A pre-sales engineer reporting to both the engineering and the sales manager is:", ["A matrix structure", "A divisional structure", "A functional structure", "A network organization"], 0, "Matrix: uses expertise, but dual authority conflicts and high coordination cost."],
+["s13", "Grouping work by retail, corporate and government clients is departmentalization by:", ["Customer", "Function", "Product", "Geography"], 0, "The four types: function, product, customer, geography."],
+["s13", "Main drawback of a divisional structure:", ["Duplication of resources and higher cost", "Silos between specialist departments", "Dual authority conflicts", "Over-reliance on the founder"], 0, "Each division copies the functions: fast and focused, but duplicated."],
+["s13", "Zappos is the slide example of:", ["Holacracy", "Agile squads and tribes", "A network organization", "A divisional structure"], 0, "Spotify and ING = agile; App Store and Airbnb = network."],
+["s13", "The four criteria to judge a structure: efficiency, responsiveness, adaptability and:", ["Integrity", "Profitability", "Hierarchy", "Scalability"], 0, "Integrity = consistency between purpose, motivation and customer demand."],
+["s13", "Typical evolution of structures as a firm grows:", ["Entrepreneurial, functional, divisional, matrix", "Functional, entrepreneurial, matrix, divisional", "Matrix, divisional, functional, entrepreneurial", "Divisional, functional, matrix, entrepreneurial"], 0, "Each stage trades speed, specialization and coordination."],
+["s14", "Organizational culture is:", ["Shared values, norms and beliefs that shape behaviour", "The legal rules employees must follow", "The organizational chart", "The brand's advertising message"], 0, "'How we do things here.'"],
+["s14", "Amazon is the slide example of which culture type?", ["Aggressive / competitive", "Innovative", "Community / team oriented", "People oriented"], 0, "Google = innovative, Southwest = community, IBM = hierarchical, Tesla = results, Salesforce = people."],
+["s14", "Ethics differs from culture because ethics is:", ["Normative and universal", "Descriptive and context specific", "Set by each company's traditions", "Only about data privacy"], 0, "Ethics: what should be done. Culture: what people do here."],
+["s14", "According to the slides, mission statements create culture more than leaders' behaviour.", ["True", "False"], 1, "The opposite: leaders' behaviour creates culture."],
+["s14", "Which is NOT one of the five elements of culture?", ["The organizational chart", "Core values", "Traditions and rituals", "Work environment"], 0, "The five: core values, mission, work environment, ethics and standards, traditions and rituals."],
+["s15", "Casadesus-Masanell defines a business model as:", ["A set of choices and their consequences", "A canvas with nine building blocks", "A plan to reach break-even", "A list of products and prices"], 0, "It complements the Business Model Canvas."],
+["s15", "Which choice did Irizar make?", ["No paid overtime and no clocking in", "Large bonuses for star performers", "Detailed five-year strategic plans", "Separate departments for each function"], 0, "Also: self-managed teams, worker-owners, similar salaries, no layoffs, a Plan of Ideas instead of detailed plans."],
+["s15", "In Irizar's value loop, a sense of ownership leads first to:", ["Creativity, quality and service", "Lower salaries", "Higher debt", "More hierarchy"], 0, "Then high WTP, high price and volume, healthy margins, dividends, more ownership."],
+["s15", "The main lesson of the Irizar case:", ["Coherence of choices matters more than any single choice", "Flat structures always win", "'No bosses' works in any factory", "Worker ownership lowers prices"], 0, "No model is 'best'; consistency builds a virtuous circle that blocks imitation."],
+["s15", "Intuitive decision making suits:", ["Fast, uncertain or creative decisions", "Decisions that need weighted criteria", "Compliance decisions", "Budget approvals"], 0, "Fast but can be biased. Strategic decisions benefit from both."],
+["s15", "Jim Collins: the ultimate limit on growth is:", ["Getting and keeping enough of the right people", "Market size", "Technology", "Access to capital"], 0, "Good to Great (2001). How the Mighty Fall (2009): decline can be avoided, detected, reversed."],
+["s15", "The 'formalization' stage leads to which crisis?", ["Bureaucracy", "Need for leadership", "Need for delegation", "Need for revitalization"], 0, "Entrepreneurial → leadership; collectivity → delegation; formalization → bureaucracy; elaboration → revitalization."],
+["s16", "STP stands for:", ["Segmentation, targeting, positioning", "Sales, transactions, profit", "Strategy, tactics, planning", "Segmentation, testing, pricing"], 0, "Then personalize with data."],
+["s16", "A persona is:", ["A profile of a typical customer in a segment", "A brand ambassador", "A celebrity endorsement", "A record of complaints"], 0, "Used to design messages for a segment."],
+["s16", "A healthy business has:", ["CLV well above CAC", "CAC well above CLV", "CLV equal to CAC", "Bounce rate above conversion"], 0, "Customers must be worth more than they cost to win."],
+["s16", "ROAS measures:", ["Return on ad spend", "Rate of active subscribers", "Return on assets", "Revenue over annual sales"], 0, "ROMI = return on marketing investment."],
+["s16", "Spotify Wrapped illustrates:", ["Data-driven customer engagement", "Paid search advertising", "Price discrimination", "B2B selling"], 0, "Users share their own listening data."],
+["s16", "In the customer journey, SEO and social media mainly build:", ["Awareness", "Conversion", "Loyalty", "Retention"], 0, "Awareness → consideration (content) → conversion (ads, email) → loyalty (personalization)."],
+["s17", "Customer success differs from customer support because it is:", ["Proactive and aimed at the customer's long-term goals", "Reactive and task specific", "Only about first response time", "Run by the legal team"], 0, "Support: solve a problem. Service: positive experience. Success: long-term value, less churn."],
+["s17", "The sales funnel in order:", ["Lead, prospect, opportunity, customer", "Prospect, lead, customer, opportunity", "Opportunity, lead, prospect, customer", "Customer, lead, opportunity, prospect"], 0, "Qualify leads (need, budget, decision maker), work the opportunity, close, follow up."],
+["s17", "Compared with B2C, B2B sales usually have:", ["Longer cycles and several decision makers", "Shorter cycles and one decision maker", "No negotiation", "Only small orders"], 0, "B2B: Salesforce, Oracle. B2C: Amazon, Zara."],
+["s17", "NPS measures:", ["Customer loyalty", "Satisfaction with one interaction", "Resolution time", "Revenue per customer"], 0, "CSAT = satisfaction. NPS = loyalty."],
+["s17", "Why did software move from licences to subscriptions?", ["Bargaining power moved from providers to customers", "Governments banned licences", "Licences became cheaper for vendors", "Cloud computing was abandoned"], 0, "Competition flooded the market and disruptors used subscriptions (link: Five Forces)."],
+["s17", "Salesforce's AI module on the slides is called:", ["Einstein", "Watson", "Copilot", "Gemini"], 0, "Salesforce grew from software to a cloud CRM platform with AI and integrations."],
+["s18", "Netflix vs Blockbuster is an example of:", ["Disruptive innovation", "Incremental innovation", "Architectural innovation", "Radical innovation"], 0, "Incremental: iPhone upgrades. Radical: CRISPR. Architectural: smart homes."],
+["s18", "Open innovation (Chesbrough) means:", ["Using external ideas and paths to market alongside internal R&D", "Publishing every patent for free", "Letting customers set prices", "Doing R&D only in universities"], 0, "Examples: Google Maps APIs, LEGO Ideas, Kaggle."],
+["s18", "Kaizen belongs to which methodology?", ["Lean", "Agile", "Waterfall", "Open innovation"], 0, "Lean: eliminate waste, continuous improvement, Toyota."],
+["s18", "In IDEO brainstorming, which one kills the session?", ["The boss speaks first", "Numbering the ideas", "Writing ideas on the walls", "No critique during the session"], 0, "Other killers: everybody gets a turn, experts only, off-site, no silly stuff, write everything down."],
+["s18", "Google Glass on the slides shows:", ["Why market validation matters", "A successful radical innovation", "Open innovation with users", "Lean production"], 0, "A flop: test the market before launch."],
+["s18", "Why does product management exist?", ["To own the product's growth and profitability between R&D and sales", "To replace R&D", "To handle complaints", "To set legal strategy"], 0, "Otherwise R&D blames sales and sales blames the product."],
+["s18", "Waterfall's main strength:", ["Predictability and clear milestones", "Flexibility with customer feedback", "Eliminating waste", "Weekly sprints"], 0, "But problems may only appear late."],
+["s19", "Fixed costs 50,000, price 30, variable cost 10. Break-even units?", ["2,500", "1,667", "5,000", "1,250"], 0, "50,000 / (30 − 10) = 2,500."],
+["s19", "The balance sheet equation:", ["Assets = Liabilities + Equity", "Revenue = Costs + Profit", "Equity = Assets + Liabilities", "Cash = Profit + Debt"], 0, "The balance sheet is a snapshot of assets and how they are financed."],
+["s19", "EBITDA is:", ["EBIT with depreciation and amortization added back", "Net income after tax", "Gross profit minus interest", "Revenue minus COGS"], 0, "Operating profitability before non-cash charges."],
+["s19", "In a bankruptcy, who is paid first?", ["Secured creditors", "Employees", "Bondholders", "Shareholders"], 0, "Secured creditors, bankruptcy costs, wages, unsecured creditors (incl. bondholders), shareholders last."],
+["s19", "A bondholder is:", ["A lender with fixed interest and no vote", "An owner with variable dividends", "A partner voting at the general meeting", "A secured creditor with a mortgage"], 0, "Shareholder = owner, variable dividends, more risk, votes."],
+["s19", "The first publicly traded shares were issued by:", ["The Dutch East India Company, Amsterdam, 1602", "The London exchange in 1801", "Wall Street before 1929", "The British East India Company in 1700"], 0, "Then London and New York; regulation after the 1929 crash."],
+["s19", "ROE equals:", ["Net income / Equity", "Net income / Total assets", "Gross profit / Revenue", "Equity / Assets"], 0, "ROA = net income / total assets."],
+["s19", "A profitable business always has enough cash.", ["True", "False"], 1, "Profit is not cash: late receivables, high inventory, generous credit terms."],
+["s20", "The employee lifecycle in order:", ["Attract, recruit, onboard, develop, retain, exit", "Recruit, attract, develop, onboard, exit, retain", "Onboard, attract, recruit, retain, develop, exit", "Attract, onboard, recruit, retain, develop, exit"], 0, "For any HR problem, find the stage and use that stage's tool."],
+["s20", "EVP stands for:", ["Employer value proposition", "Employee variable pay", "Executive vice president", "Expected value of performance"], 0, "What the company offers employees, used to attract candidates."],
+["s20", "A stay interview is:", ["A talk with current employees about what keeps them", "An exit interview", "An internal job interview", "An annual appraisal"], 0, "A retention tool, with pulse surveys and feedback platforms."],
+["s20", "'Aptitude adds, attitude multiplies' means value equals:", ["(Knowledge + Skill) × Attitude", "Knowledge × Skill + Attitude", "Knowledge + Skill + Attitude", "Attitude / (Knowledge + Skill)"], 0, "With zero attitude, value is zero however skilled the person is."],
+["s20", "A pitfall of annual reviews:", ["Bias and outdated data", "Too much feedback", "Too much engagement", "Lower legal risk"], 0, "Alternatives: continuous feedback, 360-degree, OKRs, Balanced Scorecard."],
+["s20", "Turnover rate measures:", ["How often employees leave", "Employee absences", "Training effectiveness", "Job satisfaction"], 0, "Absenteeism rate = absences."],
+["s21", "The CLO or General Counsel:", ["Manages the legal department and advises on minimizing legal risks", "Chairs the board", "Runs IT security", "Audits the accounts"], 0, "The CCO builds the compliance programme; the Company Secretary advises the board."],
+["s21", "GDPR on the slides is the example of:", ["A privacy law", "An anti-bribery law", "A labour law", "A competition law"], 0, "FCPA = anti-bribery."],
+["s21", "The legal function is only a cost centre.", ["True", "False"], 1, "It can bring money in: IP licensing, infringement claims, breach of contract claims."],
+["s21", "Which protects brand identity?", ["Trademarks", "Patents", "Copyrights", "Trade secrets"], 0, "Patents = inventions; copyrights = creative works; trade secrets = proprietary information."],
+["s21", "Compliance is best seen as:", ["A form of risk management", "A marketing tool", "An optional ethics statement", "A tax strategy"], 0, "Rules → comply → non-compliance creates disputes and litigation."],
+["s21", "EcoVadis, MSCI and FTSE4Good are examples of:", ["Compliance and ESG ratings", "Law firms", "Privacy laws", "Stock exchanges"], 0, "Used as a legal and compliance metric."],
+["s22", "IT vs IS:", ["IT is a subset of IS", "IS is a subset of IT", "They are the same", "IS is only hardware"], 0, "IT gives the tools; IS uses them with people, processes and data to create value."],
+["s22", "SAP and Oracle are examples of:", ["ERP", "CRM", "DSS", "TPS"], 0, "Salesforce = CRM; DSS = what-if analysis; TPS = transactions (POS)."],
+["s22", "Incident management vs problem management:", ["Incident restores service now; problem removes the root cause", "Incident removes the root cause; problem restores service", "They mean the same", "Incident is hardware, problem is software"], 0, "Fix the symptom now, then the cause."],
+["s22", "The CIO is to the IT Director what:", ["The CEO is to the COO", "The COO is to the CEO", "The board is to shareholders", "The CFO is to the CEO"], 0, "One oversees everything, the other runs daily operations."],
+["s22", "ITIL is:", ["The most accepted approach to IT service management", "A programming language", "An ERP vendor", "A cybersecurity law"], 0, "Aligns IT services with business needs."],
+["s22", "Which role is declining according to PwC?", ["Chief Digital Officer", "CIO", "CISO", "CTO"], 0, "The CIO is taking over digital transformation."],
+["s23", "Scaling means:", ["Revenue grows exponentially with minimal extra resources", "Revenue grows in line with resources", "Opening more offices", "Taking on more debt"], 0, "Growth is linear: more revenue needs proportionally more resources."],
+["s23", "Sean Ellis test: PMF when at least what share of users would be 'very disappointed' without the product?", ["40 %", "10 %", "25 %", "70 %"], 0, "Other signs: high retention, referrals, low churn."],
+["s23", "The CAC payback period is:", ["How long a customer's revenue takes to repay the cost of acquiring them", "Time until the company breaks even", "Time to raise a funding round", "Months until a customer churns"], 0, "Shorter is better: cash returns faster to fund acquisition."],
+["s23", "To test if a business is scalable, you first ask:", ["What does it cost to serve one more customer?", "How many offices do we have?", "What is our market share?", "How old is the company?"], 0, "If each new customer needs proportionally more staff or materials, it grows but does not scale."],
+["s23", "If LTV/CAC is weak, the slides say to:", ["Reduce churn, upsell or lower CAC before spending more on growth", "Spend more on acquisition", "Take on more debt", "Hire more salespeople"], 0, "Measure MRR, CAC, LTV, payback, then fix the weak point."],
+["s23", "Product-market fit, once reached, is permanent.", ["True", "False"], 1, "PMF is a milestone, not a destination: it must be kept as the market changes."],
+["s24", "A two-sided marketplace:", ["Connects two groups and earns from the match", "Sells two product lines", "Has two owners", "Uses two currencies"], 0, "Example: riders and drivers."],
+["s24", "Gig platforms scale mainly through:", ["Network effects and data", "Owning many assets", "Hiring full-time staff", "Physical stores"], 0, "Asset light, global; independent contractors."],
+["s24", "Airbnb's point on the slides:", ["A trust-based market built on reviews", "Dynamic pricing algorithm", "Tiered freelancer services", "Media streaming"], 0, "Uber = dynamic pricing and matching; Fiverr = tiered services with SaaS features."],
+["s24", "Main challenge of subscription models:", ["Churn management", "Unpredictable revenue", "Too little customer data", "Low lifetime value"], 0, "Also: over-reliance on one model, need for constant value delivery."],
+["s24", "Which is NOT a driver of the shift to subscriptions?", ["Cheaper one-time licences", "Demand for flexibility", "Cloud computing", "Revenue stability for vendors"], 0, "Five drivers: flexibility, continuous updates, cloud, retention focus, revenue stability."],
+["s24", "A main concern about the gig economy:", ["Worker protections, benefits and rights", "Too much regulation of platforms", "Too few users", "High asset costs"], 0, "Independent contractor model instead of employment."],
+["s25", "The entry mode with the highest control, cost and risk:", ["Wholly owned subsidiary", "Exporting", "Franchising", "Joint venture"], 0, "Root (1994). More control means more cost, risk and time."],
+["s25", "CAGE stands for:", ["Cultural, administrative, geographic, economic distance", "Capital, assets, growth, equity", "Cost, advantage, growth, efficiency", "Culture, adaptation, globalization, exports"], 0, "The bigger the distance, the harder it is to transfer the advantage."],
+["s25", "High integration and high localization is which strategy?", ["Transnational", "Global", "International", "Multi-domestic"], 0, "High integration + low localization = global; low + high = multi-domestic; low + low = international."],
+["s25", "In ADDING, the N stands for:", ["Normalizing risk", "New markets", "Networking", "Negotiation"], 0, "Adding volume, Decreasing costs, Differentiating, Improving bargaining power, Normalizing risk, Generating knowledge."],
+["s25", "Wal-Mart's international story shows:", ["An advantage that did not transfer everywhere", "Perfect global standardization", "Success through franchising", "A joint-venture model"], 0, "Success in Canada and Mexico, problems in Germany, China and South America. IKEA succeeded everywhere."],
+["s25", "Greenfield means:", ["Building a new subsidiary from scratch", "Buying a local company", "Exporting through agents", "Licensing a brand"], 0, "The alternative is an acquisition."],
+["s25", "First step of the internationalization process:", ["Analyse which advantages can be transferred", "Choose the entry mode", "Design the value chain", "Define integration mechanisms"], 0, "Then markets and barriers, entry strategy, value chain, integration mechanisms."],
+["s12", "Which complete set of elements belongs to the McKinsey 7-S diagram?", ["Strengths, structure, systems, shared values, skills, strategy, sales", "Strategy, structure, systems, shared values, skills, style, staff", "Strategy, segmentation, systems, shared values, scope, style, sales", "Strategy, structure, systems, shareholders, skills, scale, staff"], 1, "“McKinsey Seven S's Model” Shared values occupy the center of the seven interconnected elements."],
+["s12", "Which complete set of interlinked elements appears in the Management Analysis Center diagram?", ["People, product, price, promotion and place", "Structure, shared values, staff, skills and style", "Business strategy, people, organizational structure, organizational culture and management systems", "Business strategy, suppliers, buyers, substitutes and entry barriers"], 2, "“MANAGEMENT” The diagram connects all five elements as mutually related parts of implementation."],
+["s12", "In the implementation diagram, which component is associated with planning, budget and control, and information management?", ["Systems", "People", "Culture", "Structure"], 0, "“Budget & control” The slide pairs Systems with planning, budget and control, and information management."],
+["s13", "Which complete set of interlinked elements appears in the Management Analysis Center diagram?", ["People, product, price, promotion and place", "Structure, shared values, staff, skills and style", "Business strategy, people, organizational structure, organizational culture and management systems", "Business strategy, suppliers, buyers, substitutes and entry barriers"], 2, "“MANAGEMENT” The diagram connects all five elements as mutually related parts of implementation."],
+["s16", "Which marketing-mix element groups distribution channels, logistics, service levels, location and market coverage?", ["Product", "Place", "Promotion", "Price"], 1, "“Market Coverage” The slide pairs Place with distribution channels, logistics, service levels, location and market coverage."],
+["s18", "On the tech-peer chart for calendar year 2018, what percentage of revenue is shown for Alphabet?", ["5.7%", "18.4%", "13.3%", "15.7%"], 3, "“15.7%” The figure labels Alphabet with 15.7%."],
+["s19", "Using the 2019 example, subtract total expenses of 1,772,316 from gross profit of 15,713,000. What profit is left?", ["10,459,000", "13,940,684", "9,086,328", "15,713,000"], 1, "“13,940,684” The subtraction reproduces the 2019 Profit / Loss row."],
+["s22", "In “Session 23”, which statement mentions Main ITSM processes in the slide’s own wording?", ["Business Continuity and Disaster Recovery Planning", "ITSM, ITIL, DevOps. Main ITSM processes", "Automation: RPA in finance and HR", "Digital tools increase efficiency, agility, scalability."], 1, "“ITSM, ITIL, DevOps. Main ITSM processes”"],
+["s23", "Which discussion prompt concerns Market share?", ["LTV/CAC ratio: What’s healthy?", "Market share?", "How do you manage CAC when scaling rapidly?", "How would you measure whether your startup has PMF?"], 1, "“Market share?” This is an open discussion prompt."],
+["s23", "What distinction does the scaling video invite students to explain?", ["Scaling versus growth", "Revenue versus profit", "Customer acquisition versus retention", "Subscription versus perpetual licensing"], 0, "“Scaling; making it efficient” The slide frames scaling as an efficiency question."],
+["s23", "Company A’s revenue rises from €100,000 to €150,000 and costs rise from €80,000 to €120,000. What happens to its EBITDA margin?", ["It rises to 39%", "It rises to 30%", "It stays at 20%", "It falls to 13%"], 2, "“30.000 €” EBITDA rises from €20,000 to €30,000, but both revenue and cost increase by 50%."],
+["s23", "Which discussion prompt concerns scalable business?", ["Is growth important?", "What do we mean by growth?", "Why is it important to have a scalable business?", "What’s the biggest SaaS growth bottleneck and how can you address it?"], 2, "“Why is it important to have a scalable business?” This is an open discussion prompt."],
+["s24", "Which discussion prompt concerns subscription?", ["Which subscription do you use most? What makes you stay or churn?", "Why Go Global?", "Considerations: What specific objectives should be met? What should be different after the meeting?", "Strategy in the AI Era. Could AI become a source of sustainable differentiation?"], 0, "“Which subscription do you use most? What makes you stay or churn?” This is an open discussion prompt."],
+["s11", "A board fires its CEO, saying he was not consistently candid with directors. Staff and investors revolt and the board has to back down. Which governance weakness does this case best illustrate?", ["Poor transparency between board and CEO", "Too many independent directors on the board", "An overly strict split between CEO and Chair", "Shareholders holding far too little voting power"], 0, "The root cause was withheld information and broken trust between board and CEO. The other options are not what the case showed."],
+["s11", "Several competing carmakers jointly run a shared battery research project while staying separate companies. Which model is this, and what is a typical risk?", ["A DAO, with smart contract flaws and low voter turnout", "Consortium, with slower decisions and scrutiny", "Consortium governance, with unclear legal recognition", "A flat startup board, with founder-dominated decisions"], 1, "Firms jointly governing a shared initiative is consortium governance, whose risks are member conflicts, slower decisions and regulatory scrutiny. Smart contract bugs and unclear legal status belong to DAOs."],
+["s11", "A director approves a project that would break the company's own bylaws and several regulations. Which fiduciary duty has the director failed?", ["Duty of Care", "Duty of Loyalty", "Duty of Obedience", "Duty of Transparency"], 2, "Duty of Obedience means abiding by laws, regulations and the organization's own bylaws. Care is about prudent use of assets and Loyalty about acting in the organization's best interests."],
+["s11", "Microsoft was the largest OpenAI investor but was not consulted before the CEO was fired. It then offered to hire him and his team, and many OpenAI staff threatened to follow. What does this show?", ["Investors with no board seat have no influence at all", "Boards must always consult investors before decisions", "A board's power comes only from the CEO's support", "Investors and talent can hold real leverage"], 3, "The hiring offer and the threat of staff leaving gave Microsoft leverage even without a board seat. Boards do not have to consult investors, but ignoring them can backfire."],
+["s11", "A 15-person startup has a board made of its two founders and the lead venture investor. Which governance risk is most typical here?", ["Fast, founder-driven decisions that lack checks and balances", "Slow consensus decisions caused by many independent directors", "Heavy box-ticking compliance with formal codes of conduct", "Clear separation between owners and managers"], 0, "Startup boards are informal and dominated by founders and investors, so speed comes with weak checks. Slow consensus and box-ticking are large-corporate issues."],
+["s11", "A board reviews the annual budget and ties executive bonuses to the metrics in the strategic plan. Which governance pillar for strategic execution is this?", ["Oversight of strategy", "Ensuring resource alignment", "Managing risk and compliance", "Accountability and transparency"], 1, "Approving budgets and aligning pay and metrics with strategy is resource alignment. Oversight of strategy is about reviewing plans and monitoring KPIs."],
+["s11", "In a non-profit board, one officer monitors finances, prepares the budget and oversees the finance committee. Which role is this?", ["Secretary", "Board Chair", "Treasurer", "Vice Chair"], 2, "The Treasurer handles finances and the budget. The Secretary handles notices, agendas and minutes, and the Chair sets agendas and oversees the CEO."],
+["s11", "A group of strangers votes through blockchain-based smart contracts to run an organization with no central management. A critic worries about this model. Which concern fits a DAO?", ["Heavy dependence on a single founder's judgment", "Too much power in a few large shareholders", "Slow decisions from a formal committee structure", "Unclear legal status and low participation"], 3, "DAOs reduce agency problems but face unclear legal status, code vulnerabilities and low participation. The other concerns describe startups or traditional boards."],
+["s12", "A firm has a well-written strategy, but frontline teams never hear about it and their daily work follows other priorities. Which cause of execution failure is this?", ["No link between long-term goals and daily work", "Resistance to change from employees", "Poor financial forecasting by the finance team", "Choosing the wrong competitor to benchmark against"], 0, "The strategy exists but is not connected to what people do each day. Poor forecasting and benchmarking are not among the main causes of execution failure."],
+["s12", "In the simplified four-pillar model, which two 7-S elements are combined into the People pillar?", ["Style and Shared values", "Staff and Skills", "Systems and Structure", "Strategy and Style"], 1, "Staff and Skills become People, while Shared values and Style become Culture."],
+["s12", "Which task would belong to the CEO rather than the COO?", ["Keeping daily operations running smoothly", "Paying close attention to internal processes", "Creating the vision for the business", "Reporting directly to the chief executive"], 2, "The CEO creates the vision and looks outward at long-term goals. The COO facilitates daily operations and internal affairs and reports to the CEO."],
+["s12", "In the strategy implementation flow, results loop back to the chosen strategy. What does this feedback arrow imply?", ["Strategy is fixed once the pillars are aligned", "Operational plans replace the strategy over time", "Only marketing results matter for the strategy", "Results should be used to review the strategy"], 3, "Feedback means execution results inform the strategy. Strategy is not fixed once chosen."],
+["s12", "A consultant claims that around 70 percent of strategies fail because the strategy itself is bad. How should this be read against the Fortune figures?", ["Wrong: most failures are poor execution", "Right: most failures come from bad strategy formulation", "Right: formulation and execution fail equally often", "Wrong: failures are mostly caused by poor hiring choices"], 0, "Fortune says about 70 percent of the time the problem is bad execution rather than a bad strategy."],
+["s13", "A founder-led firm with a flat, informal structure grows from 15 to 200 people and decisions start piling up on the founder's desk. Which limitation of the entrepreneurial structure is this?", ["Duplication of resources across several divisions", "Over-reliance on the founder", "Dual authority and role confusion for employees", "Silos between the functional departments"], 1, "Entrepreneurial structures centralize decisions with the founder, which becomes a bottleneck as the firm scales. The other limits belong to divisional, matrix and functional structures."],
+["s13", "A company creates separate units for Europe, Asia and the Americas to respond to local laws, culture and customer needs. Which type of departmentalization is this?", ["By function", "By product line", "By geography", "By customer segment"], 2, "Grouping by region, country or continent is geographic departmentalization. Customer departmentalization groups by segment such as retail or government."],
+["s13", "Under which conditions does a functional structure work best?", ["A fast-changing market with many product lines", "A global firm running complex cross-border projects", "A startup where every role is informal and fluid", "A stable setting and a mid-sized firm"], 3, "Functional structures reward routine and specialization, so they suit stable environments and smaller firms. Complex or fast-changing settings favour divisional or matrix designs."],
+["s13", "Marketing and R&D each chase their own targets, compete for budget and rarely share information. Which departmentalization challenge is this?", ["Silo mentality", "Resource duplication", "Cost of management", "Decreased flexibility from over-hiring"], 0, "Departments with their own objectives and internal competition create silos and communication barriers."],
+["s13", "A company removes several management layers and gives teams authority to decide. What effect does the slide logic predict?", ["Tighter central control and clearer authority lines", "Faster decisions, with a risk of role ambiguity", "More vertical communication up the chain of command", "Lower motivation because responsibility is spread thin"], 1, "Flat structures distribute decisions and raise empowerment and agility, with risks such as role ambiguity and overwork. Tighter control describes hierarchies."],
+["s13", "A bank reorganizes its whole organization into cross-functional squads and tribes that work in short iterations on customer problems. Which new structure is this closest to?", ["A holacracy", "A network organization", "An agile enterprise", "A traditional matrix"], 2, "Squads, tribes and iterative methods across the whole firm define an agile enterprise. Holacracy uses role-based circles and networks link separate companies."],
+["s13", "A firm competes by differentiation through innovation and research. Which organizational features fit this strategy best?", ["Close supervision and routine tasks, little empowerment", "Standard operating procedures and central authority", "Efficient procurement and distribution systems", "A flexible, learning-oriented structure"], 3, "Differentiation fits learning orientation, flexibility and rewards for creativity. The other options describe a low-cost leadership structure."],
+["s14", "In the culture iceberg, a firm's dress code and office layout are visible. What sits deepest, below the values?", ["Underlying assumptions", "Observable practices", "Written mission statements", "Company traditions and rituals"], 0, "The iceberg shows practices above the water, values below, and assumptions deepest of all."],
+["s14", "A company rewards top performers generously, sets very high standards and expects a fast, demanding pace. Which culture type is this?", ["Outcome or results-oriented", "Aggressive or competitive", "Innovative", "Employee-centric"], 1, "Rewarding top performers under pressure and high standards marks a competitive culture. Results-oriented cultures focus on quantitative results and care less about how they are reached."],
+["s14", "An organization has clear ranks, authority tied to seniority, formal channels and a strong preference for stability over innovation. Which culture type fits?", ["Community or team-oriented", "Innovative culture", "Hierarchical culture", "Employee-centric culture"], 2, "Seniority-based authority, formal procedures and stability describe a hierarchical culture."],
+["s14", "A manager says, \"Here we always check the data before giving an opinion.\" Is this an ethics statement or a culture statement?", ["Ethics: it says what is morally right here", "Ethics: it applies to every company equally", "Culture: it is a universal moral principle", "Culture: it describes actual behaviour"], 3, "Culture is descriptive, 'how we do things here', while ethics is normative, about what should be done."],
+["s14", "Two firms have very different cultures, yet both ban bribery and theft. What does this show?", ["Ethics is universal, culture is specific", "Ethics and culture are really the same thing", "Culture is more universal than ethics is", "Ethics is shaped only by company traditions"], 0, "Ethical standards such as honesty and fairness are broadly universal, whereas culture varies from company to company."],
+["s14", "A CEO's obsession with design and perfectionism becomes the template for how the whole company works. Which CEO role is this?", ["Setting the vision and values", "Embodying the culture", "Aligning culture with strategy", "Driving talent philosophy"], 1, "Using one's own behaviour as the template is embodying the culture. Setting vision and values is about stating the mission."],
+["s14", "A CEO publicly makes bold, contrarian bets and tolerates failure. Which of the CEO's cultural roles is this?", ["Embodying the culture's visible rituals", "Driving talent retention and motivation", "Shaping risk appetite", "Aligning culture with the strategy"], 2, "Bold, contrarian bets set the company's appetite for risk and its innovation style."],
+["s14", "A researcher compares how much different countries accept unequal distribution of power. Which framework is this?", ["The culture iceberg, through assumptions", "Company culture types, through hierarchy", "Ethics versus culture, through scope", "Hofstede, through power distance"], 3, "Power distance is one of Hofstede's six dimensions, which describe national cultures rather than company cultures."],
+["s14", "A company's posters celebrate innovation, but leaders punish anyone whose experiment fails. Which outcome should we expect?", ["Staff will follow leaders' behaviour, not the posters", "The written values will shape behaviour more than leaders do", "Innovation will rise because values are visible", "Culture will change quickly because the mission is clear"], 0, "Mission and values support culture, but leaders' behaviour is what creates it."],
+["s14", "Managers set numeric targets, pay by results and care little about how goals are reached. Which culture type is this?", ["Aggressive or competitive culture", "Results-oriented culture", "Hierarchical or traditional culture", "Community or team-oriented culture"], 1, "Quantitative results, performance-based rewards and little emphasis on method describe a results-oriented culture."],
+["s15", "Irizar calls its staff worker-owners, pays similar salaries and shares profits and losses equally. Which element of its value loop does this choice feed most directly?", ["Sense of achievement", "High perceived value", "Sense of ownership", "Healthy margins"], 2, "Treating people as owners, not employees, feeds the sense of ownership that starts the loop."],
+["s15", "In Irizar's value loop, why do healthy margins matter?", ["They let Irizar cut prices to win more volume", "They replace the need for quality and service", "They allow Irizar to add managers and departments", "They fund dividends that renew ownership"], 3, "Margins lead to dividends, which feed achievement and ownership, closing the virtuous circle."],
+["s15", "Why is a virtuous circle like Irizar's hard for competitors to copy?", ["Its choices reinforce one another", "It rests on patents that rivals cannot license", "It relies on low wages and temporary workers", "It depends on one charismatic manager's decisions"], 0, "Coherent, mutually reinforcing choices form a sustainable advantage that is hard to copy piece by piece."],
+["s15", "A buyer picks a supplier by listing price, quality and delivery speed, rating how much each matters, then scoring each supplier. The step of rating how much each matters is:", ["Defining the problem to be solved", "Allocating weights to the criteria", "Developing the possible alternatives", "Choosing the best final option"], 1, "In the rational model, weights show the relative importance of each criterion before alternatives are evaluated."],
+["s15", "A firm hands out large bonuses for hitting narrow targets, and staff stop proposing new ideas. Which risk of motivation is this?", ["Intrinsic motivation always lowers productivity", "Recognition weakens team spirit among staff", "Too much extrinsic focus can stifle creativity", "Autonomy slows down the execution of plans"], 2, "Heavy incentives can make people play it safe, whereas intrinsic motivation drives bold ideas."],
+["s15", "A startup is passionate about its product and is very good at making it, but nobody has found a way to make it profitable. Which of Collins' questions is unanswered?", ["What can we be the best at in our field?", "What are we passionate about as a team?", "Who are the right people for the jobs?", "What makes economic sense?"], 3, "The three questions are what you can be best at, what you are passionate about and what makes economic sense."],
+["s15", "A growing company now has clear direction from the top, but middle managers feel micromanaged and want more freedom. Which crisis does it face next?", ["Need for delegation with control", "Need for new leadership at the top", "Too much red tape and bureaucracy", "Need for revitalization of the company"], 0, "The collectivity stage, driven by clear direction, ends in a crisis calling for delegation with control."],
+["s15", "In the stonecutters parable, the third worker says, \"I'm building a cathedral.\" What does this illustrate?", ["Pay is the strongest driver of motivation", "Purpose is what drives motivation", "Specialists work harder than generalists do", "Rational planning always beats intuition here"], 1, "The third stonecutter is motivated by purpose, not just by the task or by earning a living."],
+["s16", "A streaming service suggests shows based on what each user has already watched. Which marketing idea is this?", ["Mass broadcasting", "Personalization", "Price matching", "Retargeting display ads"], 1, "It uses customer data to tailor the offer to each person, which is personalization."],
+["s16", "A brand plots itself and its rivals on a map of price and quality to find a gap it can own. This is mainly:", ["Positioning", "Segmentation", "Targeting", "Demand generation"], 1, "Positioning maps help craft a unique image versus competitors; segmentation divides the market and targeting picks segments."],
+["s16", "A restaurant trains its waiters in friendliness and gives them a smart uniform, because diners judge the service as part of the product. Which P is this?", ["Promotion", "Place", "People", "Price"], 2, "In services, staff are part of what the customer buys, which is the fifth P, People."],
+["s16", "In the rethought funnel, which new stage means customers now market the brand to other potential customers?", ["Loyalty", "Preference", "Consideration", "Advocacy"], 3, "Advocacy (reviews, likes, social buzz) loops back to Awareness; loyalty only keeps the existing customer."],
+["s16", "A start-up finds that a customer brings less revenue over their lifetime than it cost to win them. What does this mean?", ["Each customer is acquired at a loss, so CLV must rise or CAC must fall", "The business has a high retention rate and can safely scale up", "The campaigns have a strong conversion rate, so nothing needs to change", "The business is healthy because CLV only needs to match CAC"], 0, "CLV must be well above CAC; if it is below, each customer is acquired at a loss."],
+["s16", "A visitor signs up for a newsletter and receives useful articles and a free trial. In the funnel, this is mainly:", ["Awareness, handled by the sales team", "Commitment, handled by the sales team", "Repeat purchase, owned by the marketing team", "Interest and evaluation, a marketing job"], 3, "Newsletter signups and trials nurture leads in the interest and evaluation stage, owned by marketing."],
+["s16", "Coca-Cola printed first names on its bottles. Which concept does this case best illustrate?", ["Cutting costs through much bigger production runs", "Cheaper distribution through brand new channels", "Personalization of the product for each buyer", "Lower prices through frequent heavy discounts"], 2, "Names on bottles personalize the product and encourage people to share it; it is not a cost, price or distribution move."],
+["s16", "What is a risk of too much personalization?", ["Customers may stop seeing relevant offers", "Customers may feel watched and lose trust in the brand", "The brand loses its ability to collect data", "Marketing becomes less measurable"], 1, "Heavy use of personal data can feel 'creepy' and raise privacy concerns, hurting trust."],
+["s17", "A salesperson researches a prospect's budget and decision makers before the first meeting. Which step of the sales process is this?", ["Prospecting", "Approach", "Handling objections", "Preparation"], 3, "Researching needs, budget and decision makers is the preparation step; prospecting is finding the leads."],
+["s17", "A customer says the price is too high. The rep asks questions, listens, defends the proposal and negotiates. Which step is this?", ["Handling objections", "Presentation", "Closing and follow-up", "Preparation"], 0, "Asking, listening, defending and negotiating are what handling objections involves."],
+["s17", "A software firm selling to a large corporation needs approval from IT, finance and legal before the deal can close. This points to:", ["B2C: short, transactional decision by one person", "B2B: longer cycle with multiple stakeholders", "B2C: a single decision maker with a short cycle", "B2B: one buyer deciding quickly"], 1, "Several decision makers and a long, complex cycle are typical of B2B sales."],
+["s17", "Which is a core function of a CRM system?", ["Printing invoices and payslips for the finance team", "Tracking leads and pipeline in a central database", "Setting the selling price of every product line", "Designing the product roadmap for the engineers"], 1, "CRM centralizes customer interactions and data: lead tracking, pipeline management, support and campaigns."],
+["s17", "In the infinity loop of UX and customer success, what does the purchase decision represent?", ["The end of the customer journey and relationship", "The middle of the journey, before adoption", "The very first step before any brand consideration", "A step that only matters for brand new customers"], 1, "The sale sits in the middle of the loop; good experience then drives retention, expansion and advocacy that feeds new customers back in."],
+["s17", "A small start-up cannot afford a large upfront software purchase and wants continuous updates. Which model fits best?", ["A perpetual licence with maintenance", "A subscription (SaaS)", "Building its own system from scratch", "A one-time licence with no updates"], 1, "Subscriptions have lower initial cost, automatic updates and scalability, though the cumulative cost is higher."],
+["s17", "What is a real downside of subscription software for the customer?", ["A very high initial cost for the buyer", "Uneven revenue for the software vendor", "Vendor lock-in and higher total cost", "No access to new product updates at all"], 2, "Subscriptions create vendor dependency and can cost more in total; high initial cost is the licence model's challenge."],
+["s17", "A company uses AI to rank incoming leads by how likely they are to buy, so reps call the best ones first. This is:", ["Predictive lead scoring", "Automated customer support", "Subscription pricing", "Customer success management"], 0, "AI-driven lead scoring is a sales automation use that helps prioritize leads."],
+["s17", "Salespeople often hear what customers need and what competitors offer. Which role of sales does this describe?", ["Revenue generation", "Customer retention", "Market feedback", "Lead nurturing"], 2, "Passing on customer needs and competitor information is the market feedback role of sales."],
+["s18", "A company reconfigures existing technologies into a smart home ecosystem. Which type of innovation is this?", ["Incremental improvement of an existing product", "Radical breakthrough in a new field", "Disruptive entry that displaces a leader", "Architectural reconfiguration"], 3, "Combining existing technologies in a new arrangement is architectural innovation."],
+["s18", "A lab develops a breakthrough technology that creates entirely new markets, like CRISPR. Which type of innovation is this?", ["Radical", "Incremental", "Architectural", "Disruptive"], 0, "Breakthrough technology opening new markets is radical; disruptive means a new model displacing an old one."],
+["s18", "An engineer reports to the VP of engineering and also to a product manager. What kind of structure is this?", ["A functional hierarchy with one boss", "A matrix organization with two bosses", "A flat start-up with no managers", "A divisional structure with separate firms"], 1, "Where functional lines and product lines cross, employees have two bosses, which defines a matrix organization."],
+["s18", "On a value versus complexity grid, a feature has high business value and low effort. What should the team do?", ["Drop it", "Do it second", "Do it first as a quick win", "Postpone it until the effort rises"], 2, "High value with low complexity is a quick win to do first."],
+["s18", "Company A spends the most R&D dollars of all firms, yet company B has the lowest R&D as a share of revenue. What does this show?", ["Dollars and share of revenue measure different things", "Company A must be less innovative than company B", "Company B must spend more in dollars than company A", "The two measures always give the same ranking of firms"], 0, "A giant company can spend most in dollars but a small percentage of its revenue, so dollars and share tell different stories."],
+["s18", "A software team works in weekly sprints and reviews progress with customers. Compared with a waterfall project, what is its main advantage?", ["Heavy documentation produced up front by the team", "Problems surface early and the plan adapts to change", "Fixed milestones that cannot change during the project", "Customers are only involved at the very end"], 1, "Agile's short iterations and feedback detect issues early; waterfall may reveal them only late."],
+["s18", "Which metric best shows whether R&D is paying off in the market?", ["Number of employees in the lab", "Number of brainstorming sessions held", "Revenue from new products", "Size of the R&D building budget"], 2, "Revenue from new products links R&D to commercial results, alongside time to market and patents."],
+["s19", "What does it mean when a company is exactly at its break-even point?", ["Total revenues equal total costs: no profit or loss", "Fixed costs are zero at that volume of sales made", "Revenue only covers the variable costs of production", "The company must begin paying dividends to its owners"], 0, "Break-even is where total revenue equals total costs; below it is a loss, above it a profit."],
+["s19", "A profitable company struggles to pay its suppliers on time. Which cause fits best?", ["Too much depreciation on its machinery and vehicles", "A very high net margin on its sales this year", "Paying its yearly taxes a few days late to government", "Late customer payments and large inventory"], 3, "Profit is not cash: unpaid customer invoices and stock tied up in inventory drain cash even when profit is positive."],
+["s19", "A company spreads the cost of a patent evenly over its expected useful life. This is:", ["Depreciation of a tangible asset such as a building", "Amortization of an intangible asset", "A repayment schedule of a bank loan", "Cost of goods sold for the whole year"], 1, "Amortization spreads the cost of intangibles such as patents; depreciation applies to tangible assets."],
+["s19", "A company goes bankrupt and sells its assets. Which holders are most likely to get nothing?", ["Secured creditors", "Suppliers", "Employees owed wages", "Common stockholders"], 3, "Equity holders are paid last, after creditors, bankruptcy costs and wages, so their shares often become worthless."],
+["s19", "A young start-up with strong growth potential sells part of its equity to a professional fund for early-stage investment. Which source is this?", ["Venture capital", "Private equity buying a controlling stake in a mature firm", "Factoring of its invoices", "A bank line of credit"], 0, "VC invests in early-stage companies for equity; private equity targets more mature firms."],
+["s19", "A company has a weak year. What happens to a shareholder's and a bondholder's income?", ["Both are fixed and guaranteed by contract", "Both always fall by the same proportion together", "Interest falls while dividends stay fixed for all owners", "Dividends may fall while interest stays fixed"], 3, "Dividends vary with results; bond interest is fixed at issuance."],
+["s20", "A manager cares a lot about team comfort and friendship but little about output. Which Blake Mouton style is this?", ["Impoverished", "Team Management", "Country Club", "Middle-of-the-Road"], 2, "High concern for people and low concern for results is Country Club."],
+["s20", "A manager pushes output at any cost, is authoritarian, and the team has high turnover. Which style is this?", ["Produce-or-Perish", "Country Club style", "Impoverished style", "Team Management style"], 0, "Low concern for people with high concern for results is Produce-or-Perish."],
+["s20", "A nervous new hire has both low skill and low will. Which coaching style fits?", ["Delegate: set objectives and then step back from the work", "Direct: build will and skill with close supervision", "Advise: let the person work things out alone", "Delegate: give freedom and avoid checking in often"], 1, "Low skill and low will calls for Direct, with clear briefing, quick wins, feedback and close supervision."],
+["s20", "An experienced employee has high skill and high will and wants to grow. Which style fits?", ["Direct", "Direct with close supervision", "Delegate", "Advise with detailed training"], 2, "High skill and high will calls for Delegate: set objectives, not methods, and avoid micro-managing."],
+["s20", "A leader says 'Try this' and invests in developing people for the future. Which Goleman style is this?", ["Pacesetting", "Commanding", "Affiliative", "Coaching"], 3, "Coaching develops people for the future; pacesetting sets high standards and commanding demands compliance."],
+["s20", "A leader asks 'What do you think?' and builds consensus through participation. Which Goleman style is this?", ["Democratic", "Visionary", "Commanding", "Pacesetting"], 0, "Forging consensus through participation is the democratic style."],
+["s20", "Which description fits leading rather than managing?", ["Plans in detail and keeps the status quo in place", "Gives directions and relies on power and control", "Counts value and prefers stability over taking risk", "Sets direction, inspires and seeks change"], 3, "Leading is about vision, influence and change; the other options describe managing."],
+["s20", "A manager agrees clear expectations with an employee, checks progress, gives feedback and links results to consequences. Which model is being used?", ["The Blake Mouton Grid", "The Skill/Will matrix", "The SIMPLE accountability model", "The High Impact Talent Management Framework"], 2, "SIMPLE walks through setting expectations, commitment, measuring, feedback, consequences and evaluation."],
+["s20", "Which is a common cause of employee attrition?", ["Incompetent managers and no growth", "Clear career growth paths for every employee", "Regular recognition for good work done", "A good work-life balance for all staff"], 0, "Lack of training, limited growth, toxic culture and incompetent managers push people out; the others are retention drivers."],
+["s21", "A legal team drafts contract templates, supports negotiation of fair terms with suppliers and checks that parties follow the agreed terms. Which area of the legal function is this?", ["Commercial", "Corporate / M&A", "Litigation", "Employment"], 0, "Drafting, negotiating and monitoring contracts is the Commercial area. Corporate / M&A deals with governance and transactions."],
+["s21", "A firm registers a patent and then licenses it to other companies for a fee. Which idea about the legal function does this best show?", ["Legal exists only to avoid disputes and fines", "Legal can earn revenue, not just cost money", "Legal costs fall to zero once IP is registered", "Compliance matters more than IP rights do"], 1, "IP licensing and monetisation brings in money, so legal is not only a cost centre."],
+["s21", "A former employee sues the company over how their contract ended. Which area of the legal function handles the employee dispute side of this?", ["Privacy", "Commercial", "Employment", "Compliance & Ethics"], 2, "Claims from or against current or former employees fall under Employment, together with contracts and union relations."],
+["s21", "Before buying a competitor, a company checks the legal risks in the target and in the deal itself. Which area is this?", ["Commercial", "Intellectual Property", "Litigation", "Corporate / M&A"], 3, "M&A due diligence is a Corporate / M&A activity, as are contract negotiation and regulatory approvals."],
+["s21", "A company sets up a programme to stop its managers from paying bribes abroad, following laws such as the FCPA. This belongs mainly to:", ["Compliance & Ethics", "Corporate / M&A work", "Employment law", "Commercial contracts"], 0, "Anti-bribery compliance sits in Compliance & Ethics, together with codes of conduct and audits."],
+["s21", "Which in-house role is a trusted advisor to the board, especially to the chair and non-executive directors, on procedures and governance?", ["Chief Compliance Officer", "Company Secretary", "General Counsel", "Chief Risk Officer"], 1, "The Company Secretary is pivotal in governance and administration. The CCO focuses on the compliance programme and the GC on legal risk."],
+["s21", "In a lawsuit, a legal team must quickly search and produce thousands of emails and files. Which technology supports this?", ["Contract management software", "Compliance rating indexes", "E-discovery tools", "Data analytics dashboards"], 2, "E-discovery tools handle electronic documents for litigation. Contract software manages agreements, not evidence searches."],
+["s21", "A company wants to know whether its risk management strategies are actually working. Which legal metric measures this?", ["Legal costs", "IP portfolio strength", "Compliance ratings", "Risk reduction"], 3, "Risk reduction measures the effectiveness of risk management. Legal costs only track spending."],
+["s21", "A company keeps a secret recipe confidential instead of registering it. Which type of IP protection is this?", ["Patent protection", "Trade secret", "Trademark protection", "Copyright protection"], 1, "Trade secrets protect proprietary information. Patents protect inventions and must be registered."],
+["s22", "A manager tests how a price cut would change profit under different assumptions. Which type of information system is this?", ["Decision Support System (DSS)", "Transaction Processing System (TPS)", "Customer Relationship Management (CRM)", "Enterprise Resource Planning (ERP)"], 0, "What-if analysis is the typical use of a DSS. A TPS just records transactions."],
+["s22", "A supermarket till records every sale as it happens. Which type of information system is this?", ["Executive Support System (ESS)", "Transaction Processing System (TPS)", "Decision Support System (DSS)", "Customer Relationship Management (CRM)"], 1, "Point-of-sale and bookings are standard TPS examples: they capture day-to-day transactions."],
+["s22", "A company wants every change to its IT infrastructure to follow a standard procedure that is transparent and limits risk. Which ITSM process is this?", ["Incident management", "Problem management", "Change management", "Service request management"], 2, "Change management sets standard procedures for changes to infrastructure. Incident management restores a service after an interruption."],
+["s22", "Which executive is responsible for all cybersecurity, including data privacy and protection, and usually reports to the CIO?", ["CTO", "Chief Data Officer", "IT Director", "CISO"], 3, "The CISO leads cybersecurity. The CTO oversees technology investments."],
+["s22", "A company wants developers and IT operations to work together so software is built, tested and released faster and more reliably. Which approach is this?", ["DevOps", "ITIL", "Zero-trust security", "ERP implementation"], 0, "DevOps is collaboration between development and operations using agile and lean practices. ITIL is a service management framework."],
+["s22", "A firm tracks every laptop and software licence from purchase through upgrades to disposal. Which ITSM process is this?", ["Knowledge management", "IT asset management", "Service request management", "Change management"], 1, "ITAM accounts for tangible and intangible assets across their whole life."],
+["s22", "Which of these is an example of MIS rather than of IT infrastructure?", ["A firewall protecting the corporate network", "Routers and switches linking the offices", "A dashboard that executives use for sales", "Cloud servers hosting the company apps"], 2, "MIS supports managers' decisions with information, such as dashboards. The others are technical infrastructure."],
+["s22", "A digitally mature company hires an executive to manage and use its data to improve processes, performance and strategy. Which role is this?", ["Chief Digital Officer", "Chief Innovation Officer", "IT Director", "Chief Data Officer"], 3, "The Chief Data Officer manages and uses data and is becoming more common. The Chief Digital Officer leads digital transformation."],
+["s23", "A company grows revenue by 50 percent, but its costs also grow by about 50 percent, so its margin does not change. This company is:", ["Growing but not scaling", "Scaling", "Reaching product-market fit", "Reducing its churn"], 0, "Costs rise in proportion to revenue, so margin stays flat. Scaling would raise the margin."],
+["s23", "A SaaS company adds upselling of premium plans to existing customers. What is the most direct effect?", ["It raises the CAC payback time", "It raises customer lifetime value", "It lowers monthly recurring revenue", "It makes churn irrelevant"], 1, "Retention and upselling increase what each customer is worth over time, which lifts LTV."],
+["s23", "Which is a sign that a startup has reached product-market fit?", ["Sales rise only when ad spending rises", "Most users stop using it after a month", "Users stay and refer others to the product", "Customers say they would not mind losing it"], 2, "High retention, referrals and low churn signal strong demand."],
+["s23", "A startup tests an MVP quickly, collects feedback and then decides whether to change direction or continue. Which concept is this?", ["Scaling versus growth", "LTV versus CAC ratio", "Churn versus retention", "Pivot or persevere"], 3, "Rapid MVP testing and feedback loops lead to the pivot or persevere decision on the way to PMF."],
+["s23", "What does the growth path warn growing companies about?", ["Earning more means more cost and risk", "Margins improve automatically as revenue rises", "Costs fall once the company becomes larger", "Growth removes the need for any new funding"], 0, "Growing means higher cost, investment and risk, and margins do not improve by themselves."],
+["s24", "Why is a perpetual licence with maintenance fees harder for a software vendor than a subscription?", ["Customers can never get updates", "Revenue is lumpy and unpredictable", "It needs no support staff", "It cannot be sold over the Internet"], 1, "One-off payments make vendor revenue inconsistent, while subscriptions give continuous revenue."],
+["s24", "A small firm needs a program but will rarely need updates and plans to use it for many years. Which model is likely cheaper in the long run?", ["Monthly subscription", "Annual subscription with automatic updates", "Perpetual licence with maintenance", "Commission-based access"], 2, "A one-time investment can cost less over time for infrequent updates. Subscriptions cost more cumulatively."],
+["s24", "A ride platform raises prices when demand is high and matches each rider with a nearby driver using an algorithm. Which case on the slides does this describe?", ["Airbnb", "Fiverr", "Spotify", "Uber"], 3, "Uber's key feature is dynamic pricing and a matching algorithm. Airbnb relies on trust and reviews."],
+["s24", "A freelance marketplace offers tiered service packages and adds software-like tools for freelancers. Which case does this match?", ["Fiverr", "Uber", "Airbnb", "TaskRabbit"], 0, "Fiverr combines tiered freelancer services with SaaS features."],
+["s24", "A platform takes a percentage of every job completed between a worker and a client. Which revenue model is this?", ["Perpetual licensing", "Commission-based", "Subscription fee for workers", "Maintenance fee"], 1, "Commission per transaction is a core gig platform revenue model. Subscription fees are charged to access."],
+["s24", "Why does a subscription business invest heavily in customer success?", ["Customers pay everything upfront so support is optional", "Churn has no effect on recurring revenue", "Customers stay only while they keep getting value", "Updates are delivered only once a year"], 2, "Recurring revenue depends on retention, so continuous value is needed to avoid churn."],
+["s24", "Why are gig platforms described as asset-light?", ["They own large fleets and many buildings abroad", "They hire all workers as full-time staff", "They avoid using data for decisions", "They link users without owning the assets"], 3, "Platforms match supply and demand; workers supply the cars, homes or skills."],
+["s24", "A software vendor uses steady subscription income to keep funding product improvements. Which impact of the shift is this?", ["Innovation and agility", "Increased accessibility", "Over-reliance on one model", "Higher upfront cost for customers"], 0, "Subscription revenue funds R&D, supporting innovation and agility."],
+["s25", "A company wants fast expansion with little capital and accepts low control over how partners operate. Which entry mode fits best?", ["Wholly owned subsidiary", "Franchising or licensing", "Acquisition of a local firm", "Greenfield investment"], 1, "Franchising and licensing need low capital and expand quickly, but give low control."],
+["s25", "A company enters a new country by sharing cost and risk with a local partner. Which entry mode is this?", ["Exporting", "Wholly owned subsidiary", "Joint venture", "Licensing"], 2, "A joint venture shares risk and cost with a local partner, with medium cost, risk and control."],
+["s25", "A firm adapts products and decisions country by country with little coordination between units. Which strategy is this?", ["Global strategy overall", "Transnational strategy overall", "Exporting strategy overall", "Multi-domestic strategy"], 3, "Low coordination and high localisation define the multi-domestic strategy."],
+["s25", "A company standardises products worldwide and coordinates tightly from headquarters, with little local adaptation. Which strategy is this?", ["Global strategy", "Multi-domestic strategy", "Transnational strategy", "Franchising strategy"], 0, "High coordination with low localisation is the global strategy."],
+["s25", "A company moves production to a country with cheaper labour and materials. Which ADDING element does this illustrate?", ["Adding volume", "Decreasing costs", "Improving bargaining power", "Generating knowledge"], 1, "Using cheaper labour and materials abroad lowers costs."],
+["s25", "In the Root chart, what happens as a company moves from exporting toward a wholly owned subsidiary?", ["Control rises while investment falls", "Risk falls as ownership rises", "Control, investment and risk all rise", "Investment stays flat and control falls"], 2, "More ownership brings more control but also more investment and risk."],
+["s25", "Which entry modes involve Foreign Direct Investment (equity-based entry)?", ["Exporting and licensing deals", "Licensing and franchising deals", "Exporting and franchising deals", "Joint ventures, subsidiaries"], 3, "Joint ventures and subsidiaries are equity-based FDI, while exporting, licensing and franchising are contractual."],
+["s25", "A company fears political instability abroad. Which mitigation fits this risk best?", ["Scenario planning and political insurance", "Localisation of the company's offerings", "Market research with several local partners", "Stronger IP protection in each market"], 0, "Scenario planning and political risk insurance are the responses to political and economic instability."],
+["s1", "Which four functions define management on the Session 1 slides?", ["Organizing, investing, negotiating, auditing", "Producing, selling, financing, hiring", "Planning, organizing, leading, controlling", "Planning, budgeting, marketing, reporting"], 2, "Planning, organizing, leading (directing) and controlling."],
+["s1", "The price of a good rises. What happens on a demand graph?", ["The demand curve shifts to the right, to a higher quantity", "A movement along the demand curve to a lower quantity", "The supply curve shifts to the left, to a lower quantity", "The demand curve shifts to the left, to a lower quantity"], 1, "A price change moves you along the curve; only other factors shift it."],
+["s1", "Incomes rise and people use public transport less. Public transport is:", ["An inferior good", "A normal good", "A complement", "A luxury good"], 0, "Inferior good: income up, demand down. The slide's own example."],
+["s1", "The price of printers falls sharply. Demand for printer ink will most likely:", ["Fall, because printers are inferior goods", "Not change", "Fall, because ink is a substitute", "Rise, because ink is a complement"], 3, "Complements are used together, so a cheaper printer raises demand for ink."],
+["s1", "Which factor shifts the SUPPLY curve to the left?", ["A rise in the cost of raw materials", "A rise in consumer income", "A new, cheaper production technology", "More producers entering the market"], 0, "Higher production costs decrease supply."],
+["s1", "Demand for a product has an elasticity coefficient Ed = 2.5. This means:", ["A 1 % price change causes a 0.4 % change in quantity demanded", "A 2.5 % price change causes a 1 % change in quantity demanded", "A 1 % price change causes a 2.5 % change in quantity demanded", "A 1 % price change causes no change in quantity demanded at all"], 2, "Ed greater than 1 means elastic: quantity changes proportionally more than price."],
+["s1", "Which product is most likely to have INELASTIC demand?", ["A luxury car", "High-end fashion", "Essential medication", "A holiday abroad"], 2, "Necessities with few substitutes are inelastic."],
+["s1", "A company invests €200,000 and earns a net profit of €50,000 from it. The ROI is:", ["250 %", "4 %", "40 %", "25 %"], 3, "ROI = net profit ÷ investment × 100 = 50,000 ÷ 200,000 × 100 = 25 %."],
+["s1", "In Marshall Ganz's framework, the 'Story of Now' answers:", ["What do we share?", "Why must we act immediately?", "Why you?", "How will we make money?"], 1, "Self = why you; Us = what we share; Now = why act now."],
+["s1", "Which statement about stakeholders is correct?", ["Every stakeholder owns shares", "Customers are internal stakeholders", "Stockholders are one kind of stakeholder", "Stakeholders are only the shareholders"], 2, "Stakeholder is the broader group; customers are external."],
+["s1", "Which of these is a NON-financial objective of a business?", ["Revenue growth", "Profitability", "Customer satisfaction", "Return on investment"], 2, "Financial = profitability, revenue growth. Non-financial = customer satisfaction, social responsibility."],
+["s1", "The inputs of a business listed on the Session 1 slide are:", ["Human, physical, financial, enterprise", "Land, labour, capital, data", "Products, services, brands, patents", "Planning, organizing, leading, controlling"], 0, "Inputs: human, physical, financial, enterprise. Outputs: goods and services."],
+["s1", "Which legal entity is NOT on the slide list?", ["Sole proprietorship", "Partnership", "Cooperative", "Limited liability company"], 2, "The slide lists sole proprietorships, partnerships, corporations and LLCs."],
+["s1", "A company sells €20 million in a market worth €80 million. Its market share is:", ["20 %", "25 %", "40 %", "4 %"], 1, "Market share = company sales ÷ total market sales × 100 = 20 ÷ 80 = 25 %."],
+["s1", "Gross profit is:", ["Revenue minus cost of goods sold", "Revenue minus all expenses and taxes", "Revenue before any costs", "Operating profit minus interest"], 0, "Gross → minus operating expenses = operating → minus interest and taxes = net."],
+["s1", "Consumers become health-conscious and switch to organic food. On the demand graph for organic food:", ["A movement along the curve to a higher quantity", "The demand curve shifts right", "The supply curve shifts right", "The demand curve shifts left"], 1, "A change in preferences shifts demand; the slide example says \"rightward shift\"."],
+["s1", "A new, cheaper production technology appears. The supply curve:", ["Shifts left", "Shifts right", "Does not move; quantity moves along it", "Becomes vertical"], 1, "Technology is a supply shifter; better technology = increase in supply."],
+["s1", "In the short term demand for a product is relatively inelastic because:", ["It is a luxury that consumers can easily give up when prices rise", "Consumers cannot easily adjust their buying habits quickly", "There are many close substitutes that consumers can switch to", "Prices never change in the short term so demand cannot react"], 1, "Over longer time horizons demand becomes more elastic as consumers adjust."],
+["s1", "In Ganz's Head, Heart, Hands, \"Head\" stands for:", ["Narrative and emotion", "Strategy and analysis", "Action and measurable results", "The Story of Us"], 1, "Head = strategy; Heart = narrative, values; Hands = action and results."],
+["s1", "In the startup lifecycle from the reading, product-market fit and first revenue belong to:", ["Discovery", "Validation", "Growth", "Scale"], 1, "Discovery = problem-solution fit; Validation = product-market fit and first revenue."],
+["s1", "Innovating inside an existing company is called:", ["Entrepreneurship", "Intrapreneurship", "Disruption", "Diversification"], 1, "Entrepreneurship builds a new venture outside; intrapreneurship innovates inside."],
+["s1", "In the Three Horizons model, H3 refers to:", ["The core business (0 to 2 years)", "Emerging growth (2 to 7 years)", "Transformational bets (7+ years)", "Exit through IPO"], 2, "H1 core, H2 growth, H3 transformational."],
+["s1", "A company's revenue is €500,000 and its total expenses are €420,000. Its profit is:", ["€80,000", "€920,000", "€500,000", "€420,000"], 0, "Profit = revenue minus expenses."],
+["s1", "Which of these is a shifter of the DEMAND curve on the slides?", ["A change in the product's own price", "A change in the number of consumers", "A change in production technology", "A change in the number of producers"], 1, "Own price moves you along the curve; technology and producers shift supply."],
+["s1", "The slide's example of a change in consumer preferences is:", ["A tax on sugary drinks reducing their consumption", "Health consciousness raising demand for organic food", "A fall in the price of petrol raising demand for cars", "A new factory opening in Spain raising local supply"], 1, "Healthier eating habits shift the demand for organic food to the right."],
+["s1", "Ganz's public narrative is made of:", ["Story of Self, Story of Us, Story of Now", "Mission, Objectives, Strategy, Tactics", "Head, Heart, Hands and Habits", "Discovery, Validation, Growth, Scale"], 0, "Self = why you; Us = what we share; Now = why act immediately."],
+["s2", "The market price is set ABOVE the equilibrium price. The result is:", ["Perfect competition", "A shortage", "A surplus", "A new equilibrium at a higher quantity"], 2, "Producers supply more, consumers buy less, so there is excess supply."],
+["s2", "To guarantee farmers a decent income, the government fixes the milk price above equilibrium. According to the slides, the two problems are:", ["A shortage of milk and consumers paying less than before", "A surplus of milk and consumers paying a lot", "A surplus of milk and consumers paying less than before", "A shortage of milk and imports at a higher price"], 1, "A price floor creates a surplus and high prices for consumers."],
+["s2", "Which economist argued, after the 1929 Great Depression, that the economy does not correct itself and needs fiscal and monetary intervention?", ["Milton Friedman", "John Maynard Keynes", "Adam Smith", "Joseph Schumpeter"], 1, "Keynes."],
+["s2", "The Keynesian multiplier effect means that:", ["An increase in government spending creates a larger increase in total economic activity", "An increase in the money supply creates a proportional increase in prices and nothing else", "An increase in interest rates creates a larger increase in savings and private investment", "An increase in taxes creates a larger increase in government revenue than the tax itself"], 0, "One person's spending becomes another's income, and it is spent again."],
+["s2", "Many small firms, identical products, no barriers to entry and no control over price describes:", ["Oligopoly", "Perfect competition", "Monopolistic competition", "Monopoly"], 1, "Example on the slide: agriculture."],
+["s2", "Airlines and telecom companies, with few large firms and interdependent pricing, are examples of:", ["Oligopoly", "Monopolistic competition", "Perfect competition", "Monopoly"], 0, "Few firms, high barriers, each reacts to the others' prices."],
+["s2", "Fast food chains compete with many firms selling differentiated products. This market is:", ["Natural regulated monopoly", "Perfect (pure) competition", "Monopolistic competition", "Tight collusive oligopoly"], 2, "Many firms plus differentiation."],
+["s2", "A Public-Private Partnership (PPP) is best described as:", ["A monopoly regulated by the state so that prices stay affordable for consumers", "A private firm bought by the government to run a public service at a profit", "A collaboration where government and private firms share risks and benefits", "A non-profit funded only by donations that delivers services on behalf of the state"], 2, "Used in infrastructure, healthcare and education."],
+["s2", "The Robin Hood Army is used in class as an example of:", ["An oligopoly in food delivery using price wars to win market share", "A price-making monopoly using its position to keep food prices high", "A public-private partnership using government money to feed the poor", "A zero-funding volunteer organization using non-monetary incentives"], 3, "Themes: non-monetary incentives, decentralized control, public good."],
+["s2", "Adam Smith's 'invisible hand' refers to:", ["Central planning by the state producing an efficient allocation of goods", "Self-interested buyers and sellers producing an efficient market outcome", "Hidden taxes and subsidies steering production without consumers noticing", "Government agencies setting prices so that supply always meets demand"], 1, "The market answers what, how much and for whom."],
+["s2", "According to the slide, which school says \"the government has a role to play\"?", ["Adam Smith", "Neoclassical", "Communism", "Monetarists"], 1, "Smith: the market is perfect; neoclassical: the government has a role; Marx: replace capitalism."],
+["s2", "Monetarists and supply-siders argue that:", ["Recessions need public investment financed by budget deficits", "The state should own the factories and organize production", "If things fail it is due to too much government intervention", "Capitalism must be replaced because markets cannot self-correct"], 2, "They returned to neoclassical roots."],
+["s2", "\"When the facts change, I change my mind\" is attributed on the slides to:", ["Alfred Marshall", "John Maynard Keynes", "Friedrich Hayek", "Joseph Schumpeter"], 1, "Keynes, in the Great Depression slide."],
+["s2", "Keynes's \"liquidity preference\" means:", ["Firms prefer long-term assets because they pay higher returns", "People hoard cash in uncertain times, which reduces spending", "Banks lend more in a recession because interest rates are low", "Governments prefer to cut spending when the economy shrinks"], 1, "Hoarding cash reduces aggregate demand."],
+["s2", "At the equilibrium price:", ["There is a surplus because producers supply more than consumers are willing to buy", "Quantity supplied equals quantity demanded and everything produced finds a buyer", "Producers refuse to produce because the price does not cover their cost per unit", "Only the government can set it, since buyers and sellers never agree on their own"], 1, "Equilibrium = rest, a unique point, Qs = Qd."],
+["s2", "A price ceiling on milk is set to help:", ["Farmers who need a decent income", "Consumers who must be able to buy milk", "Importers who sell milk from abroad", "Supermarkets that sell milk at a margin"], 1, "Ceiling (below Pe) = \"consumers must be able to buy milk\"; floor (above Pe) = farmer incomes."],
+["s2", "Smith's lesson on the milk market: if the government has an objective, it should:", ["Fix the price at the level that reaches the objective", "Address it with a policy that does not touch the price", "Nationalize the farms so that it controls the supply", "Ban imports so that domestic producers keep the market"], 1, "Target the real problem (low incomes) directly."],
+["s2", "Which market structure is a \"price taker\"?", ["Monopoly", "Oligopoly", "Perfect competition", "Monopolistic competition"], 2, "Many small firms, identical products, no control over price."],
+["s2", "Utilities such as water or electricity are the slide's example of:", ["Perfect competition", "Oligopoly", "Monopoly, often regulated", "Monopolistic competition"], 2, "Single firm dominates, high barriers, price maker, often regulated."],
+["s2", "The key differences between the public and private sector on the slide are:", ["Size, location and age of the organization", "Objectives, efficiency, accountability", "Products, prices and distribution channels", "Taxes, subsidies and tariffs on their goods"], 1, "Public = welfare focus; private = profit-driven."],
+["s2", "The Robin Hood Army structured analysis template asks about:", ["Strengths, weaknesses, opportunities, threats", "Objectives, stakeholders, resources, sustainability", "Mission, objectives, strategy, tactics", "Price, product, promotion, place"], 1, "Four questions on the template slide."],
+["s2", "The Session 2 takeaway slide says social enterprises:", ["Cannot scale beyond a single city or region", "Challenge traditional efficiency narratives", "Are always less efficient than private firms", "Must accept funding in order to survive"], 1, "Alongside: market structures shape strategy; public and private models bring different strengths."],
+["s2", "Which market structure has the HIGHEST barriers to entry and a single seller?", ["Perfect competition", "Monopolistic competition", "Monopoly", "Oligopoly"], 2, "Single firm, high barriers, price maker, often regulated."],
+["s2", "Airlines are the slide's example of:", ["Perfect competition", "Monopolistic competition", "Monopoly", "Oligopoly"], 3, "Few large firms with interdependent pricing, like telecom."],
+["s2", "In Keynes's view, during a severe downturn:", ["Monetary policy alone is enough to restore demand", "Fiscal policy (government spending) is needed as well", "The economy corrects itself if it is left alone", "Interest rates should be raised to fight inflation"], 1, "Interest rates alone may not be enough; government spending is needed."],
+["s2", "A market where many firms sell differentiated products and each has some control over price is:", ["Perfect (pure) competition", "Monopolistic competition", "Natural regulated monopoly", "Tight collusive oligopoly"], 1, "Fast food chains on the slide."],
+["s3", "In the Darwin analogy for industry evolution, 'variation' corresponds to:", ["Regulation", "Retention", "Innovation", "Market decline"], 2, "Variation = a new combination of resources meeting a customer need."],
+["s3", "In the 1940s and 1950s, US corner stores were replaced by supermarkets mainly because of:", ["Refrigerators and cars", "Online shopping", "A fall in population", "Government regulation"], 0, "Exogenous changes: people could drive and store food."],
+["s3", "According to the slides, disruption means:", ["Any new product launch that brings the company more revenue than the one it replaces", "The basic logic of how things are done in an industry is changing and incumbents cannot keep up", "A merger between the two industry leaders that leaves smaller competitors unable to compete", "A temporary fall in sales across an industry caused by a recession that the incumbents survive"], 1, "Leadership of the industry often changes hands."],
+["s3", "Henderson and Clark's 'architectural innovation' is:", ["Improving one component of the product while leaving the rest of the industry unchanged", "Designing new office buildings and factories so that production becomes more efficient", "Cutting costs through scale so that the same product can be sold at a much lower price", "Putting the same elements of an industry together in a new way, or adding new ones"], 3, "Amazon and neobanks are the class examples."],
+["s3", "Why do incumbents often lose to disruptors, according to the slides?", ["Regulation protects the newcomers and stops the incumbents from copying them", "They lack the money and skills to build the new technology fast enough to compete", "They ignore the new market because it looks small or their customers do not want it", "They grow too fast into the new market and lose the customers of their core business"], 2, "They usually have the resources but dismiss the threat."],
+["s3", "'Which industries do we want to play in?' is a question of:", ["Marketing mix", "Corporate strategy", "Tactics", "Business (competitive) strategy"], 1, "Corporate = where to play; business = how to compete."],
+["s3", "Ryanair is the class example of:", ["Differentiation", "Cost leadership", "Blue Ocean", "Focus differentiation"], 1, "Apple = differentiation; IKEA = hybrid."],
+["s3", "According to the slides, why is differentiation more attractive than cost leadership?", ["It never needs investment once the brand is established", "Its advantage is easier to sustain and harder to copy", "It always produces lower prices than cost leadership", "It works only in monopolies and regulated industries"], 1, "Less vulnerable to environmental change and harder to replicate."],
+["s3", "Which is a source of COST advantage?", ["After-sales guarantee", "Economies of learning", "Product design", "Brand image"], 1, "Scale, learning, techniques, raw material costs, capacity use."],
+["s3", "AI becomes a SUSTAINABLE source of differentiation mainly when it is combined with:", ["Unique proprietary data, strong integration and trust", "Free, widely available models and open-source tooling", "Lower prices and a larger share of the existing market", "More employees and a bigger budget for data science"], 0, "Otherwise rivals can copy it and it is only short term."],
+["s3", "In the industry-evolution analogy, \"selection\" corresponds to:", ["Regulation deciding which firms may enter", "The market deciding which innovations survive", "Firms copying the leader's business model", "Advertising deciding which brands customers know"], 1, "Variation = innovation; selection = does it survive; retention = it remains."],
+["s3", "Which of these is listed as a sign of disruption?", ["A merger of the two largest firms in the industry that reduces competition", "A change in the leadership of the industry, the leader replaced by a newcomer", "A rise in interest rates that makes it harder for every firm to invest", "A price war between the incumbents that leaves the market structure unchanged"], 1, "Plus: a new great technology, much more value for customers, markets changing dramatically."],
+["s3", "The \"architecture\" of the discount retailer on the slide includes:", ["Small store, premium service, narrow range, high price, stationary", "Large store, minimum services, broad assortment, low price, stationary", "Online only, premium service, narrow range, high price, delivered", "Large store, premium service, narrow assortment, high price, franchised"], 1, "Amazon replaced the stationary store with an online platform."],
+["s3", "Which is a corporate-strategy tool according to the slide?", ["Competitive advantage through cost or differentiation", "Vertical integration, acquisitions and joint ventures", "The strategy canvas and the ERRC grid of Blue Ocean", "The value chain and business process reengineering"], 1, "Corporate: diversification, vertical integration, acquisitions and JVs, moving resources between lines of business."],
+["s3", "Strategy comes from the Greek \"strategos\", meaning:", ["The market's law", "The general's art", "The merchant's route", "The king's council"], 1, "Session 3 slide."],
+["s3", "\"How will we beat the competition?\" is answered on the slide with:", ["Image, price, customization, quality", "Taxes, tariffs, subsidies, regulation", "Mission, vision, values, objectives", "Stars, cash cows, question marks, dogs"], 0, "The other strategy questions: where, timing, how to profit, how to get there."],
+["s3", "Apple is the class example of:", ["Cost leadership", "Differentiation", "Focus", "Blue Ocean"], 1, "Ryanair = cost leadership; IKEA = hybrid."],
+["s3", "A focus strategy means:", ["The lowest cost across the whole market and all segments", "Cost or differentiation applied to a narrow segment", "Selling the same product in every country at the same price", "Having one product only and selling it to every segment"], 1, "Porter's third generic strategy."],
+["s3", "Which is an INTANGIBLE source of competitive advantage?", ["Machinery", "Cost structure", "Brand and culture", "Factories"], 2, "Intangible = you cannot touch it: brand, culture, know-how. The course notes list patents with cost structure as tangible, but in accounting patents are intangible assets, so if patents appear, read the other options carefully."],
+["s3", "In a perfectly competitive market all companies generate the same profit, equal to:", ["Zero", "The cost of money", "The market share", "The ROI of the leader"], 1, "A company earns more only through a competitive advantage."],
+["s3", "Which is a source of DIFFERENTIATION advantage?", ["Economies of scale from a larger production volume", "Capacity utilization of the factories and machines", "Complementary services such as delivery and guarantee", "Raw material costs negotiated with the suppliers"], 2, "The other three are cost-advantage sources."],
+["s3", "Which is an example of AI reinforcing COST LEADERSHIP?", ["Route optimization and predictive maintenance in logistics", "Hyper-personalized recommendations that build customer loyalty", "Smarter, evolving products that customers pay a premium for", "Proprietary driving data that competitors cannot access"], 0, "Amazon, DHL and Maersk cut logistics costs with AI; the others are differentiation."],
+["s3", "Which of these is a source of COST advantage on the slides?", ["Employee skills and experience", "Complementary services", "Capacity utilization", "Product characteristics"], 2, "Cost sources: scale, learning, techniques, raw materials, capacity use, residual efficiency."],
+["s3", "\"Willingness to pay\" is linked on the slides to:", ["Competitive advantage", "Market equilibrium", "Economies of scale", "Vertical integration"], 0, "Sustainable advantage = delivering value better or differently, which customers are willing to pay for."],
+["s3", "Amazon replacing the stationary store with an online platform is the slide's example of:", ["A cost-leadership strategy", "Architectural innovation", "A price floor", "Horizontal integration"], 1, "Same elements of retail combined in a new way (Henderson and Clark)."],
+["s3", "Which question belongs to BUSINESS (competitive) strategy rather than corporate strategy?", ["Which industries do we want to play in?", "How should we compete in this industry?", "Should we diversify into a new sector?", "Which acquisition should we make next?"], 1, "Corporate = where to play; business = how to compete."],
+["s4", "In a SWOT analysis, which pair is INTERNAL?", ["Weaknesses and threats", "Strengths and weaknesses", "Strengths and opportunities", "Opportunities and threats"], 1, "S and W are internal; O and T come from the environment."],
+["s4", "A strong new competitor enters Tesla's market. In a SWOT this is a:", ["Weakness", "Threat", "Strength", "Opportunity"], 1, "It is external and negative."],
+["s4", "PESTEL analyses:", ["The product life cycle", "The macro environment", "The internal resources of a firm", "The five competitive forces"], 1, "Political, Economic, Social, Technological, Environmental, Legal."],
+["s4", "In the Netflix PESTEL, 'cord-cutting trends' belong to which factor?", ["Economic", "Legal", "Political", "Social"], 3, "A change in consumer behaviour."],
+["s4", "Which is NOT one of Porter's Five Forces?", ["Bargaining power of buyers", "Government regulation", "Threat of substitutes", "Rivalry among competitors"], 1, "Regulation can be a barrier to entry, but it is not a force on its own."],
+["s4", "Which situation INCREASES rivalry among competitors?", ["Low exit barriers", "Strong product differentiation", "Fast market growth", "Slow market growth"], 3, "When the market stops growing, firms fight for share."],
+["s4", "High switching costs for buyers:", ["Increase buyer power", "Increase the threat of substitutes", "Reduce buyer power", "Have no effect"], 2, "Buyers are locked in, so they have less leverage."],
+["s4", "In the Uber Eats exercise, rivalry was rated:", ["Medium (a few big players)", "Moderate (brand power)", "Very high (price wars)", "Low (loyal customers)"], 2, "Suppliers and buyers were high, substitutes medium, entrants moderate."],
+["s4", "In the Ambition Matrix, extending into new but related markets is:", ["Core innovation", "Adjacent innovation", "Transformational innovation", "Architectural innovation"], 1, "Core = incremental; transformational = new offers in new markets."],
+["s4", "The Ten Types of Innovation are grouped into:", ["Cost, differentiation, focus", "Complexity, radicality, reach", "People, process, technology", "Configuration, offering, experience"], 3, "Complexity, radicality and reach is the Innovativeness Scale, a different tool."],
+["s4", "The internal side of strategic analysis (the company) covers:", ["Competitors, customers, suppliers and regulators of the industry", "Objectives and values, resources and capacities, structure and systems", "Political, economic and social factors of the macro environment", "Stars, cash cows, question marks and dogs of the product portfolio"], 1, "The industry environment side = competitors, customers, suppliers, regulators."],
+["s4", "Tesla's Supercharger network is, in the class SWOT:", ["A strength", "A weakness", "An opportunity", "A threat"], 0, "Internal and positive."],
+["s4", "Tesla's overreliance on incentives and regulatory credit sales is:", ["A strength", "A weakness", "An opportunity", "A threat"], 1, "Internal and negative."],
+["s4", "In the Netflix PESTEL, \"copyright laws\" belong to:", ["Political", "Legal", "Social", "Economic"], 1, "Legal = actual laws; Political = regulatory battles."],
+["s4", "\"Subscription price sensitivity\" in the Netflix PESTEL is:", ["Economic", "Technological", "Environmental", "Political"], 0, "Consumers' spending power = economic."],
+["s4", "Which is a barrier to entry listed on the Five Forces slide?", ["Slow market growth", "Economies of scale", "Low switching costs", "Many competitors"], 1, "Barriers: capital investment, economies of scale, differentiation, regulation and licences, distribution, raw materials."],
+["s4", "Suppliers have more power when:", ["Their product is unimportant to your business and easy to replace", "They can integrate forward and switching them is costly", "There are many suppliers competing for your orders", "Your buyers are large and can dictate the price to you"], 1, "Mirror image of buyer power."],
+["s4", "In the Uber Eats exercise, why were suppliers rated high?", ["Restaurants can list on other platforms", "Restaurants have no alternative to the platform", "Food is a commodity with no differentiation", "The government sets the delivery prices"], 0, "Low dependence on one platform gives restaurants leverage."],
+["s4", "In the Ambition Matrix, \"core\" innovation means:", ["New offers for entirely new markets", "Incremental improvement of existing offers", "Extending into new but related markets", "Buying competitors to gain their products"], 1, "Adjacent = related new markets; transformational = new offers, new markets."],
+["s4", "According to the reading, telling investors \"we have no competition\":", ["Is a strength", "Should never be done", "Proves a blue ocean", "Increases valuation"], 1, "Use a positioning map to show where you sit instead."],
+["s4", "Porter's Diamond analyses:", ["Company culture: the values, rituals and unwritten rules that shape how people work together", "National competitiveness: factor and demand conditions, related industries, firm strategy", "Product portfolios: market growth, relative share and the cash flow between business units", "Supply chains: suppliers, inbound logistics, operations, distribution and after-sales service"], 1, "From the Competitive Analysis reading."],
+["s4", "The three groups of the Ten Types of Innovation are:", ["Cost, differentiation, focus", "Configuration, offering, experience", "Core, adjacent, transformational", "Head, heart, hands"], 1, "Configuration = business model and back end; Offering = product; Experience = channels and brand."],
+["s4", "Which factor is EXTERNAL in a SWOT?", ["A strong brand", "An outdated product line", "A new competitor entering", "A skilled workforce"], 2, "A threat: it comes from the environment, not from inside the firm."],
+["s4", "In PESTEL, a new data protection law belongs to:", ["Political", "Legal", "Technological", "Social"], 1, "Legal = actual laws; Political = government action and policy."],
+["s4", "Low switching costs for buyers:", ["Increase buyer power", "Reduce buyer power", "Increase supplier power", "Reduce the threat of substitutes"], 0, "Buyers can leave easily, so they have leverage."],
+["s4", "Which tool would you use FIRST for a macro scan of a new country?", ["SWOT", "Five Forces", "PESTEL", "BCG matrix"], 2, "PESTEL for the macro scan, Five Forces for the industry, SWOT to summarize."],
+["s5", "What does MOST stand for?", ["Market, Operations, Sales, Technology", "Mission, Opportunities, Strengths, Threats", "Mission, Objectives, Strategy, Tactics", "Management, Organization, Structure, Time"], 2, "Mission (why), Objectives (what), Strategy (how), Tactics (the short-term actions)."],
+["s5", "In MOST, which element is short term and carried out by team members?", ["Tactics", "Strategy", "Mission", "Objectives"], 0, "Tactics are simple, short-term activities."],
+["s5", "SMART objectives are:", ["Specific, Market-based, Achievable, Risky, Timely", "Strategic, Measurable, Agile, Relevant, Tested", "Simple, Modern, Ambitious, Rational, Timeless", "Specific, Measurable, Achievable, Realistic, Timely"], 3, "Specific, Measurable, Achievable, Realistic, Timely."],
+["s5", "Which statement describes a VISION rather than a mission?", ["It is a long-term, inspirational picture of what the organization wants to become", "It is a list of the products, services and geographic scope the organization covers", "It is a statement of what the company does today, for whom, and how it serves them", "It is an operational and specific plan that changes as the business changes"], 0, "Mission = current purpose; vision = future aspiration."],
+["s5", "A Blue Ocean strategy aims to:", ["Beat the competition by exploiting the existing demand", "Make the competition irrelevant by creating new demand", "Exploit existing demand more efficiently than the rivals", "Choose clearly between low cost and differentiation"], 1, "Red Ocean = beat the competition in existing space."],
+["s5", "'Value innovation' means:", ["Innovating only in technology to raise the product's value", "Pursuing differentiation and low cost at the same time", "Copying the market leader at a lower price to gain share", "Raising prices to signal a higher value to the customer"], 1, "It breaks the value versus cost trade-off."],
+["s5", "The ERRC grid stands for:", ["Evaluate, Research, Review, Commercialize", "Eliminate, Reduce, Raise, Create", "Eliminate, Rent, Resell, Create", "Expand, Reduce, Retain, Compete"], 1, "Also called the ERIC grid (Increase instead of Raise)."],
+["s5", "Yellow Tail wine created a blue ocean mainly by:", ["Buying famous vineyards", "Adding more technical wine vocabulary", "Becoming the cheapest wine on the market", "Making wine easy to drink and choose, and fun"], 3, "It eliminated jargon and ageing, reduced complexity, created easy drinking and fun."],
+["s5", "Blue Ocean Strategy was developed by:", ["Michael Porter", "Kim and Mauborgne", "Osterwalder and Pigneur", "Eric Ries"], 1, "Kim and Mauborgne, 2005."],
+["s5", "According to the 'before and after AI' table, barriers to entry after AI are mainly:", ["Capital and physical assets such as factories", "Distribution networks and retail partnerships", "Access to data, algorithms and AI talent", "Government licences and regulatory approval"], 2, "Before AI: capital, physical assets, distribution."],
+["s5", "Step 1 of \"how to develop a strategy\" is:", ["Choose the tactics with the MOST analysis", "Understand the sector with the Five Forces", "Write the mission and vision statements", "Build an MVP and test it with customers"], 1, "Then positioning (generic strategies), then resources."],
+["s5", "Step 3 of developing a strategy is:", ["Develop the resources to achieve the positioning (resource analysis)", "Draw the BCG matrix to decide where to invest (portfolio analysis)", "Hire a CEO with experience in the sector (leadership analysis)", "Run a PESTEL to scan the macro environment (external analysis)"], 0, "Sector → positioning → resources."],
+["s5", "Which MOST element \"defines the industry and long-term objectives\" and \"should be ambitious\"?", ["Mission", "Objectives", "Strategy", "Tactics"], 0, "The mission is not universal; it varies by organization."],
+["s5", "Which MOST element \"measures success\" and must be SMART?", ["Mission", "Objectives", "Strategy", "Tactics"], 1, "Objectives align with the mission and are SMART; tactics are SMART too."],
+["s5", "If a strategy proves ineffective, the MOST slide says you should:", ["Keep it for consistency", "Change it", "Change the mission", "Fire the team"], 1, "\"Adaptability: change strategies if they prove ineffective.\""],
+["s5", "In the Coca-Cola example, the objectives are grouped as the six Ps:", ["Price, product, promotion, place, people, process", "People, portfolio, partners, planet, profit, productivity", "Planning, policy, power, purpose, pace, pride", "Patents, plants, pipelines, prices, pay, promotion"], 1, "Coca-Cola's \"vision\" objectives."],
+["s5", "A mission statement is:", ["Timeless and broad, meant to remain relevant for decades", "Operational, specific, and can change as the business evolves", "Purely inspirational, describing the ideal future of the firm", "The same as the vision, written in a shorter form for staff"], 1, "Vision = timeless aspiration; mission = current purpose."],
+["s5", "\"Making the competition irrelevant\" is the goal of:", ["Red Ocean strategy", "Blue Ocean strategy", "Cost leadership", "Market penetration"], 1, "Red Ocean = challenging the competition."],
+["s5", "The strategy canvas is used to:", ["Plot the key factors of competition and the level each player offers", "Rank the employees of each department by performance and potential", "Compute the break-even quantity and the contribution margin per unit", "Map the primary and support activities that add value to the product"], 0, "A new profile should look different from rivals."],
+["s5", "In the Yellow Tail case, which item was ELIMINATED?", ["Easy drinking and easy selection", "Wine jargon and ageing qualities", "Retailer involvement and price", "Fun, adventure and a bold label"], 1, "Raised: price vs budget wines, retailer involvement. Created: easy drinking, easy selection, fun."],
+["s5", "Which is listed as a strategic CHALLENGE of AI?", ["Commoditization and loss of differentiation", "Lower barriers to entry for incumbents only", "Higher raw material costs for every producer", "Slower decision making in every department"], 0, "Also: talent gap, ethics and regulation, data dependency, cost vs value, uncertain ROI."],
+["s5", "Before AI, competitive advantage came mainly from:", ["Data, algorithms and talent", "Scale, brand and efficiency", "Speed of learning from data", "Personalization at scale"], 1, "After AI: data, algorithms, speed of learning."],
+["s5", "Which of these is a TACTIC rather than a strategy?", ["Enter the German market within five years", "Run a two-week social media promotion", "Become the low-cost leader in Europe", "Build a direct-to-consumer channel"], 1, "Tactics are short-term, simple activities that implement the strategy."],
+["s5", "A red ocean strategy:", ["Creates uncontested market space for the firm", "Exploits existing demand and beats the rivals", "Breaks the trade-off between value and cost", "Makes the competition irrelevant to buyers"], 1, "The other three describe a blue ocean."],
+["s5", "In the Yellow Tail case, which item was CREATED?", ["Easy drinking and fun", "Technical wine jargon", "Vineyard prestige lists", "Long ageing qualities"], 0, "Created: easy drinking, easy selection, fun and adventure. The others were eliminated or reduced."],
+["s5", "The Netflix example in Session 5 illustrates:", ["AI personalization as a strategic advantage", "A price floor in the streaming market", "A cost-leadership strategy through scale", "A public-private partnership in media"], 0, "ML recommendation engine and real-time engagement data → retention and content decisions."],
+["s6", "A business model is:", ["A five-year financial forecast of how a company grows its revenue and profit", "The organizational chart showing how a company divides its people and teams", "A representation of how a company creates, delivers and captures value", "The legal form under which a company is registered and pays its taxes"], 2, "Creates, delivers and captures value: the Osterwalder definition."],
+["s6", "How many blocks does the Business Model Canvas have?", ["7", "9", "12", "5"], 1, "Nine blocks, Osterwalder and Pigneur."],
+["s6", "Which is NOT a block of the Business Model Canvas?", ["Competitors", "Key Partners", "Cost Structure", "Channels"], 0, "Competitors are analysed with Five Forces, not in the BMC."],
+["s6", "Wallapop and eBay, where individuals sell to other individuals through a platform, are:", ["C2C", "B2G", "B2C", "B2B"], 0, "Consumer to consumer."],
+["s6", "According to the slides, Airbnb is:", ["Primarily C2C, with B2C elements (a hybrid)", "Purely B2C, since it sells directly to travellers", "A government platform (B2G) for tourism", "Purely B2B, since it works with hotel chains"], 0, "Hosts are ordinary consumers; professional managers add B2C."],
+["s6", "The Lean Startup loop coined by Eric Ries is:", ["Design, Test, Launch", "Research, Develop, Sell", "Build, Measure, Learn", "Plan, Do, Check, Act"], 2, "Build, Measure, Learn."],
+["s6", "A pivot is:", ["A complete change of the mission and vision after the strategy fails", "A structured change in strategy without changing the overall vision", "A change of leadership, usually hiring a new CEO from outside the firm", "A decision to close the company and return the capital to the investors"], 1, "The strategy changes, the vision stays."],
+["s6", "Instagram dropping everything except photo sharing from its Burbn app is a:", ["Zoom-out pivot", "Customer segment pivot", "Channel pivot", "Zoom-in pivot"], 3, "One feature became the whole product."],
+["s6", "Slack started as:", ["A podcast platform called Odeo", "A game company called Glitch", "A check-in app called Burbn", "A DVD rental service"], 1, "Odeo = Twitter; Burbn = Instagram; DVD = Netflix."],
+["s6", "Which description of an MVP matches the slides?", ["The simplest version that lets you learn quickly: not minimal, but viable for learning", "The version sold at the minimum price so that early customers accept the missing features", "The most complete version of the product, launched only once every feature is finished", "A final product with fewer features, sold at a lower price to customers with lower budgets"], 0, "Viable for learning, not for selling."],
+["s6", "The BMC block \"Customer Segments\" asks:", ["Who are we creating value for?", "How much do we charge them?", "Who helps us deliver value?", "What must we do well daily?"], 0, "Value Propositions = what value; Key Partners = who helps; Key Activities = what we must do."],
+["s6", "Which BMC block covers physical, intellectual, human and financial assets?", ["Key Activities", "Key Resources", "Key Partners", "Channels"], 1, "Resources = what we must have."],
+["s6", "Suppliers and alliances belong to which block?", ["Key Partners", "Customer Relationships", "Cost Structure", "Channels"], 0, "Left side of the canvas = infrastructure."],
+["s6", "A retail store or a restaurant is the slide's example of:", ["B2B", "B2C", "C2C", "B2G"], 1, "B2C = goods or services provided directly to the consumer."],
+["s6", "Why does the slide call Airbnb \"primarily C2C\"?", ["Hotels and professional managers own most of the listings on the platform", "Ordinary hosts rent directly to other consumers, with Airbnb as the intermediary", "It sells accommodation packages to governments and large corporations", "It manufactures the furniture and supplies that the hosts use in their homes"], 1, "Airbnb provides trust, payment and discovery between the two sides."],
+["s6", "\"Validated learning\" and \"rapid experimentation\" are principles of:", ["Porter's value chain", "Lean Startup", "The BCG matrix", "PESTEL"], 1, "Eric Ries, with the Build-Measure-Learn loop and pivoting."],
+["s6", "A startup keeps the same product but targets a different market. This is a:", ["Zoom-out pivot", "Customer segment pivot", "Customer need pivot", "Distribution channel pivot"], 1, "Customer segment = serving a different target market than intended."],
+["s6", "A company discovers the problem it solves is different from the one it assumed. This is a:", ["Customer need pivot", "Zoom-out pivot", "Channel pivot", "Technology pivot"], 0, "Customer need pivot."],
+["s6", "Which pivot story is correct?", ["Airbnb started by selling air mattresses and breakfast during a design conference", "Slack started as a podcast platform that pivoted when Apple launched iTunes podcasts", "Netflix started as a streaming service and later added a DVD-by-mail subscription", "Instagram started as a video game company whose internal chat tool became the product"], 0, "Slack = Glitch (game); Netflix = DVDs by mail; Instagram = Burbn (check-in app)."],
+["s6", "Twitter pivoted away from podcasts when:", ["Apple announced iTunes podcasting", "Facebook launched its news feed", "It ran out of investor funding", "Odeo was sold to a larger firm"], 0, "Odeo became a microblogging service."],
+["s6", "According to the \"Key Lessons\" slide, strategic agility means:", ["Never failing", "Failing fast and adapting", "Avoiding customer feedback", "Building the full product first"], 1, "\"It is not about avoiding failure.\""],
+["s6", "In IDOARRT, \"Desired Outcome\" means:", ["The list of topics to be covered, in the order they are addressed", "The specific results or decisions the meeting should produce", "The person who facilitates and the person who takes the notes", "The start and end time, and the minutes allocated to each item"], 1, "Intention = why; Agenda = topics; Roles = who; Rules; Time."],
+["s6", "Which BMC block asks \"how do we reach and deliver to customers?\"", ["Channels", "Key Partners", "Customer Relationships", "Revenue Streams"], 0, "Channels = how we reach and deliver."],
+["s6", "Wallapop is the slide's example of:", ["B2B", "B2C", "C2C", "B2G"], 2, "Consumers selling to consumers through a platform."],
+["s6", "The Build-Measure-Learn loop is designed to:", ["Reduce risk through fast, validated learning", "Maximize the features of the first launch", "Avoid any change to the original plan", "Delay customer contact until the product is final"], 0, "Lean Startup reduces risk via fast learning."],
+["s6", "Netflix moving from DVDs by mail to streaming is, in Lean Startup terms:", ["A pivot: new strategy, same vision", "A zoom-in pivot on a single feature", "A customer segment pivot to new markets", "A failure to learn from the market"], 0, "Same mission (entertainment at home), new business model."],
+["s7", "Porter introduced the value chain in which book and year?", ["Competitive Strategy, 1980", "Blue Ocean Strategy, 2005", "Competitive Advantage, 1985", "The Lean Startup, 2011"], 2, "Competitive Advantage, 1985."],
+["s7", "Which is a PRIMARY activity?", ["Outbound logistics", "Procurement", "Human resource management", "Technology development"], 0, "The other three are support activities."],
+["s7", "Purchasing raw materials is which value chain activity?", ["Procurement", "Service", "Inbound logistics", "Operations"], 0, "Procurement (support). Receiving and storing them is inbound logistics (primary)."],
+["s7", "After-sales support belongs to:", ["Procurement", "Service, a primary activity", "Firm infrastructure, a support activity", "Marketing and sales"], 1, "Service is the last primary activity."],
+["s7", "General management and finance belong to:", ["Outbound logistics", "Firm infrastructure", "Service", "Operations"], 1, "Firm infrastructure is a support activity."],
+["s7", "Business Process Reengineering (BPR) is:", ["Installing an ERP system to connect the departments", "Small continuous improvements made by the process teams", "Outsourcing all processes to cheaper external providers", "The radical redesign of processes for dramatic improvements"], 3, "Radical, not incremental."],
+["s7", "The core feature of an ERP system is:", ["An integrated suite sharing a common database, often in real time", "A set of separate databases, one for each department, synced weekly", "A social network for employees that replaces internal email and memos", "A tool only for accounting that produces the monthly financial statements"], 0, "One integrated suite, one database."],
+["s7", "'Single source of truth' aims to:", ["Have one manager decide everything so that data is consistent", "Eliminate data duplication and improve data integrity", "Publish all company data so that every stakeholder can see it", "Store data in many places for safety in case one copy is lost"], 1, "One copy of each fact, so departments agree."],
+["s7", "Which company is NOT listed on the slides as an ERP market leader?", ["Microsoft", "SAP", "Netflix", "Oracle"], 2, "SAP, Oracle, Microsoft (Dynamics) and Intuit."],
+["s7", "Simulating a supply chain to test 'what if' scenarios uses:", ["Digital twins", "Smart contracts", "Robotic process automation", "RFID tracking"], 0, "RPA automates repetitive tasks; RFID tracks goods; blockchain secures records."],
+["s7", "The value chain helps determine:", ["Which activities are fundamental and which must be improved to create a competitive advantage", "Which markets are growing fastest and which products should receive the investment budget", "Which macro-environmental factors threaten the firm and which open new opportunities", "Which mission statement fits the firm and which objectives should be set for each year"], 0, "A strategy tool to visualize and analyze the company's activities."],
+["s7", "Which primary activity means \"transforming inputs into the product\"?", ["Inbound logistics", "Operations", "Outbound logistics", "Service"], 1, "Inbound = receiving and storing; outbound = distribution."],
+["s7", "\"Persuading buyers\" is:", ["After-sales service", "Marketing and sales", "Procurement", "Outbound logistics"], 1, "Primary activity number four."],
+["s7", "Hiring and training belong to:", ["Firm infrastructure", "Human resource management", "Technology development", "Procurement"], 1, "A support activity."],
+["s7", "R&D and automation belong to:", ["Technology development", "Operations", "Procurement", "Outbound logistics"], 0, "A support activity."],
+["s7", "The slide says an organization's competitiveness depends on:", ["The price of its shares on the market", "The efficiency of its business processes", "The number of employees it can hire", "The size of its advertising budget"], 1, "Hence process modelling and reengineering."],
+["s7", "Which improvements does BPR target?", ["Quality, output, cost, service and speed", "Only the cost of the processes it redesigns", "Only the speed at which orders are fulfilled", "Only the satisfaction of the end customers"], 0, "\"Dramatic improvements in critical aspects.\""],
+["s7", "ERP systems track business resources such as:", ["Cash, raw materials, production capacity", "Only the inventory held in the warehouses", "Only the payroll and the employee records", "Only the complaints received from customers"], 0, "And the status of commitments: orders, purchase orders, payroll."],
+["s7", "Which ERP feature \"promotes uniformity and accuracy across the enterprise\"?", ["Separate departmental databases", "A common shared database", "Manual data entry", "Weekly batch updates"], 1, "One database, many functions."],
+["s7", "Which ERP leader is known primarily for financial software extended into ERP?", ["SAP", "Oracle", "Microsoft", "Intuit"], 3, "Oracle = cloud focus; Microsoft = Dynamics."],
+["s7", "E-procurement platforms such as Ariba and Coupa belong to:", ["Planning and forecasting", "Sourcing and procurement", "Smart logistics", "Marketing and sales"], 1, "Planning = forecasting, digital twins; logistics = IoT, RFID, routes."],
+["s7", "UPS ORION is the slide's example of:", ["AI route optimization", "Blockchain contracts", "Digital twin models", "E-procurement platform"], 0, "Smart logistics: reduce fuel, time, costs."],
+["s7", "Which pair is BOTH primary activities?", ["Operations and procurement", "Inbound logistics and service", "Human resources and marketing", "Technology development and sales"], 1, "Procurement, HR and technology development are support activities."],
+["s7", "The margin in the value chain is:", ["What customers pay minus the cost of all activities", "The cost of the support activities divided by sales", "The revenue earned from after-sales service contracts", "The profit made by the marketing and sales department"], 0, "Value created minus the cost of creating it."],
+["s7", "Real-time updating as transactions occur is a feature of:", ["ERP systems", "BPR projects", "Value chain maps", "SWOT summaries"], 0, "Real-time operations is one of the five ERP features on the slide."],
+["s7", "Warehouse robots such as Kiva at Amazon belong to:", ["Planning", "Sourcing and procurement", "Smart logistics", "Firm infrastructure"], 2, "Smart logistics: warehousing, transportation, last mile."],
+["s8", "At which PLC stage are profits typically NEGATIVE?", ["Maturity stage", "Decline stage", "Introduction", "Growth stage"], 2, "Low sales, high costs."],
+["s8", "At which PLC stage do sales peak and the focus move to efficiency and differentiation?", ["Maturity", "Decline", "Introduction", "Growth"], 0, "Maturity."],
+["s8", "The two axes of the BCG matrix are:", ["Market growth and relative market share", "Product price and perceived product quality", "Investment risk and expected financial return", "Sales volume and profit margin per product"], 0, "Market growth (vertical) and relative market share (horizontal)."],
+["s8", "A product with high relative market share in a low-growth market is a:", ["Dog", "Cash cow", "Question mark", "Star"], 1, "In the class example: iPhone."],
+["s8", "In the Apple BCG example, Vision Pro is a:", ["Dog (divest)", "Question mark", "Star (invest)", "Cash cow (milk)"], 1, "Apple Watch = star, iPhone = cash cow, iPod = dog."],
+["s8", "'Perpetual motion' in the BCG model means:", ["Investing the cash from dogs into stars so that they keep their share", "Reinvesting cash cow cash into question marks to turn them into stars", "Keeping every product in the portfolio forever so that sales never fall", "Selling the cash cows to fund the dogs until they become question marks"], 1, "Cash cows fund question marks, which become stars, which become cash cows."],
+["s8", "Selling an existing product in a new country is, in the Ansoff matrix:", ["Product development", "Diversification", "Market penetration", "Market development"], 3, "Existing product, new market."],
+["s8", "The riskiest Ansoff strategy is:", ["Product development", "Market development", "Diversification", "Market penetration"], 2, "New product and new market."],
+["s8", "A car manufacturer buys a tyre maker. This is:", ["Backward vertical integration", "Horizontal integration", "Diversification", "Forward vertical integration"], 0, "Toward the supplier of an input."],
+["s8", "As a firm grows too large, cost per unit starts to RISE because of bureaucracy and communication problems. This is:", ["Diseconomies of scale", "Economies of scale", "Economies of learning", "Horizontal integration"], 0, "Diseconomies of scale."],
+["s8", "In the PLC, competition is described as \"fierce\" at:", ["Introduction", "Growth", "Maturity", "Decline"], 2, "Limited → growing → fierce → decline."],
+["s8", "At the growth stage, the strategy focus is:", ["Awareness and market testing", "Scaling and brand building", "Efficiency and differentiation", "Exit or repositioning"], 1, "Sales rising, costs moderate, profits rising."],
+["s8", "At the decline stage, the recommended focus is:", ["Exit or repositioning", "Scaling and branding", "Awareness and testing", "Efficiency and pricing"], 0, "Sales falling, profits low."],
+["s8", "The BCG matrix is also called:", ["The growth-share strategy map", "The product portfolio matrix", "The strategy canvas of Kim", "The value chain of Porter"], 1, "A business planning tool for a firm's brand portfolio."],
+["s8", "A question mark (problem child) is:", ["High share in a growing market: invest to keep the lead", "Low share in a growing market: uses cash, invest or drop", "High share in a mature market: generates more cash than it needs", "Low share in a mature market: generates little, usually divested"], 1, "Vision Pro in the class example."],
+["s8", "In the class example, Apple Watch is a:", ["Star", "Cash cow", "Dog", "Question mark"], 0, "iPhone = cash cow, iPod = dog, Vision Pro = question mark."],
+["s8", "Matching PLC to BCG, the maturity stage corresponds to:", ["Question mark", "Star", "Cash cow", "Dog"], 2, "Introduction ≈ question mark, growth ≈ star, maturity ≈ cash cow, decline ≈ dog."],
+["s8", "Selling more of the same product to the same customers is:", ["Market penetration", "Market development", "Product development", "Diversification"], 0, "Existing product, existing market: lowest risk."],
+["s8", "Launching a new product for your existing customers is:", ["Market penetration", "Market development", "Product development", "Diversification"], 2, "New product, existing market."],
+["s8", "Which is an objective of horizontal integration listed on the slide?", ["Increasing market power over suppliers and distributors", "Buying the supplier of a key input to secure the supply", "Reducing the product range to focus on the best sellers", "Lowering the price floor set by the government regulator"], 0, "Also: size, economies of scale, differentiation, new markets, less competition."],
+["s8", "A car manufacturer buys a dealership. This is:", ["Backward integration", "Forward integration", "Horizontal integration", "Diversification"], 1, "Forward = toward the consumer; backward = toward inputs (tyre maker)."],
+["s8", "Larger companies getting lower interest rates on loans is an example of:", ["Technical economies", "Managerial economies", "Financial economies", "Marketing economies"], 2, "Technical = automation; managerial = specialized managers; marketing = cheaper advertising."],
+["s8", "Fixed costs €10,000, price €25, variable cost €15. Break-even quantity:", ["400 units", "1,000 units", "250 units", "666 units"], 1, "10,000 ÷ (25 − 15) = 1,000."],
+["s8", "At the introduction stage of the PLC, costs are:", ["High", "Low", "Moderate", "Zero"], 0, "Low sales, high costs, negative profits."],
+["s8", "A dog in the BCG matrix is:", ["Low share, low growth: usually divested", "High share, high growth: invest to lead", "Low share, high growth: decide to invest", "High share, low growth: milk for cash"], 0, "iPod in the class example."],
+["s8", "Coca-Cola launching a new flavour for its existing customers is, in Ansoff:", ["Market penetration", "Market development", "Product development", "Diversification"], 2, "New product, existing market."],
+["s8", "Economies of scale arise mainly because:", ["Fixed costs are spread over more units", "Variable costs rise with output", "Managers become more bureaucratic", "Prices rise as the firm grows"], 0, "Facilities, equipment and overhead are spread over a larger output."]
+]</script>
+
+<script>
+const SESSIONS={s1:"Introduction to business",s2:"Market structure",s3:"Strategy",s4:"Strategic analysis tools",s5:"Blue Ocean",s6:"Business model",s7:"Value chain",s8:"PLC, BCG and growth",s11:"Governance, boards, CEOs",s12:"Strategy implementation, 7S, CEO and COO",s13:"Organizational structures",s14:"Culture and ethics",s15:"Irizar, leadership, motivation",s16:"Marketing",s17:"Sales and customer success",s18:"R&D and product management",s19:"Finance basics",s20:"HR and talent",s21:"Legal function",s22:"IT and MIS",s23:"Growth, scaling, SaaS",s24:"Subscriptions and gig economy",s25:"Internationalization"};
+const KEYS=Object.keys(SESSIONS);
+const Q=JSON.parse(document.getElementById('qdata').textContent).map((r,i)=>({id:i+1,s:r[0],stem:r[1],opts:r[2],a:r[3],e:r[4]}));
+
+const OPEN=[
+{id:"o1",kind:"dev",tool:"SWOT (midterm tool)",title:"Apply a SWOT to an AI company such as OpenAI.",read:"Here 'AI company' means a firm that builds AI models. Say so in your first line.",plan:[
+"<b>Strengths:</b> leading models and a very well-known product (ChatGPT); a large user base that gives feedback; strong partnership with Microsoft for cloud and distribution.",
+"<b>Weaknesses:</b> very high compute and talent costs; dependence on a cloud partner; governance instability (the November 2023 board crisis, S11).",
+"<b>Opportunities:</b> businesses adopting AI (enterprise contracts, API), new products such as agents, international expansion.",
+"<b>Threats:</b> strong rivals (Anthropic, Google, open-weight models such as Mistral or Meta), regulation (EU AI Act, privacy), copyright lawsuits over training data."],
+crit:"Critical point: a SWOT lists factors but does not rank them. Say which one matters most, for example cost of compute vs price pressure from rivals."},
+{id:"o2",kind:"user",tool:"SWOT (midterm tool)",title:"Apply a SWOT to a company that uses AI, such as Netflix.",read:"This is the other reading: the firm uses AI inside its business, it does not sell AI.",plan:[
+"<b>Strengths:</b> recommendation engine that personalizes what each user sees (S16 example), lots of viewing data.",
+"<b>Weaknesses:</b> high content costs; the AI only helps if the catalogue is good.",
+"<b>Opportunities:</b> better personalization, AI for dubbing or subtitles, ad-supported tiers targeted with data.",
+"<b>Threats:</b> rivals with the same tools, churn (S24), privacy rules on data use."],
+crit:"Critical point: for an AI user, AI is a capability, not the product. Ask whether it is a real advantage or something every rival can buy."},
+{id:"o3",kind:"dev",tool:"PESTEL (midterm tool)",title:"Apply a PESTEL to a European AI developer such as Mistral AI.",read:"A firm that builds AI models, based in France.",plan:[
+"<b>Political:</b> European push for 'digital sovereignty' and public support for local AI champions.",
+"<b>Economic:</b> huge funding needs for compute; competition with much larger US firms.",
+"<b>Social:</b> public trust in AI, fears about jobs and misinformation.",
+"<b>Technological:</b> fast model progress; open-weight models as a strategy to spread adoption.",
+"<b>Environmental:</b> energy and water use of data centres.",
+"<b>Legal:</b> EU AI Act, GDPR on personal data, copyright questions on training data."],
+crit:"Critical point: link the factors. Legal rules (AI Act) can be a cost but also a trust advantage for a European firm."},
+{id:"o4",kind:"dev",tool:"McKinsey 7S (S12)",title:"Use the McKinsey 7S to explain the challenges of an AI lab such as Anthropic as it grows.",read:"A firm that builds AI models (Claude) and describes itself as focused on AI safety.",plan:[
+"<b>Shared values (centre):</b> safety and responsible AI.",
+"<b>Strategy:</b> frontier models sold through an API and subscriptions, mainly to businesses.",
+"<b>Structure:</b> research, product and go-to-market teams; must stay coordinated as the firm grows (S13).",
+"<b>Systems:</b> training infrastructure, safety evaluations before release, billing for API usage.",
+"<b>Style:</b> research-driven leadership.",
+"<b>Staff:</b> scarce top researchers and engineers, hard to hire and keep (S20).",
+"<b>Skills:</b> machine learning research, compute at scale, enterprise sales."],
+crit:"Critical point: the tension between speed of commercial growth (strategy) and careful safety work (shared values). The 7S says gaps start at the centre."},
+{id:"o5",kind:"dev",tool:"Corporate governance (S11)",title:"What does the OpenAI board crisis teach about governing an AI company?",read:"Use the S11 slide example directly.",plan:[
+"<b>Facts:</b> 17 Nov 2023 the board fired Sam Altman without consulting Microsoft, the largest investor. 700+ employees threatened to leave; Altman returned on 21 Nov and the board was reshuffled.",
+"<b>Tool:</b> the board's role is oversight, insight, foresight; fiduciary duties of care, loyalty, obedience.",
+"<b>Analysis:</b> formal power was not enough because key stakeholders (investors, employees) were ignored; transparency and accountability failed.",
+"<b>Startup vs corporate:</b> fast-growing firms often have informal boards and blurred roles."],
+crit:"Critical point: an AI lab may have a mission beyond profit, so the board must balance that mission with investors and staff."},
+{id:"o6",kind:"dev",tool:"Choices and consequences (S15)",title:"Explain the business model of an AI developer as a set of choices and consequences, like Irizar.",read:"Use the Irizar method: choices, consequences, loop, consistency check, can rivals copy?",plan:[
+"<b>Choices:</b> train very large models; sell through an API and subscriptions; invest heavily in compute; hire top researchers.",
+"<b>Consequences:</b> better models attract more users and businesses; more usage brings revenue and feedback.",
+"<b>Loop:</b> revenue and funding buy more compute and talent, which give better models, which attract more users.",
+"<b>Consistency:</b> pricing must cover compute costs, or the loop breaks.",
+"<b>Imitation:</b> rivals can copy one choice, but not the whole system of talent, data, compute and customers at once."],
+crit:"Critical point: unlike Irizar, the loop depends on outside funding while costs run ahead of revenue."},
+{id:"o7",kind:"dev",tool:"Growth vs scaling, SaaS metrics (S23, S24)",title:"Can an AI chatbot subscription business scale like normal software?",read:"A firm selling AI subscriptions, such as ChatGPT Plus or Claude Pro.",plan:[
+"<b>Test:</b> what does it cost to serve one more customer? For classic SaaS, almost nothing. For AI, each answer uses compute, so the cost is not near zero.",
+"<b>Metrics:</b> MRR, churn, LTV/CAC, CAC payback period.",
+"<b>PMF:</b> signs are retention, referrals, low churn; the Sean Ellis 40 % test.",
+"<b>Subscription challenges:</b> churn, need to keep delivering value, over-reliance on one model."],
+crit:"Critical point: AI scales better than a service business but worse than classic software, because the variable cost per use is real."},
+{id:"o8",kind:"dev",tool:"Internationalization: entry modes, CAGE, ADDING (S25)",title:"An American AI company wants to grow in Europe. How should it enter?",read:"A firm that builds AI models and sells them.",plan:[
+"<b>Process:</b> transferable advantage (model quality), attractive markets, entry strategy, value chain, integration.",
+"<b>Entry mode:</b> a subsidiary gives control over data and compliance; a partnership with a local cloud or telecom gives speed and local knowledge.",
+"<b>CAGE:</b> administrative distance is the biggest (EU AI Act, GDPR); cultural (languages); economic distance is small.",
+"<b>ADDING:</b> adding volume, normalizing risk, generating knowledge (local data and talent)."],
+crit:"Critical point: regulation may push the firm to localize data and models, moving it from a global toward a transnational strategy."},
+{id:"o9",kind:"dev",tool:"Legal function (S21)",title:"Which legal areas matter most for an AI developer?",read:"A firm that builds AI models.",plan:[
+"<b>IP:</b> copyright questions on training data; protecting its own models as trade secrets.",
+"<b>Privacy:</b> GDPR on personal data in training and in user chats.",
+"<b>Compliance:</b> regulation such as the EU AI Act; compliance as risk management.",
+"<b>Commercial:</b> contracts with enterprise customers and cloud partners.",
+"<b>Litigation:</b> lawsuits from rights holders."],
+crit:"Critical point: legal can also add value (S21): clear compliance builds trust with business customers."},
+{id:"o10",kind:"user",tool:"Sales, CRM, customer success (S17)",title:"How does AI change sales and customer success in a company like Salesforce?",read:"Salesforce uses AI (Einstein) inside its CRM product. Slide example.",plan:[
+"<b>Funnel:</b> lead, prospect, opportunity, customer; AI lead scoring decides which leads to work first.",
+"<b>CRM:</b> one database of interactions, so AI can forecast sales and personalize messages.",
+"<b>Customer success:</b> AI monitors usage to spot customers at risk of churning.",
+"<b>Service:</b> chatbots handle common questions; humans handle complex cases."],
+crit:"Critical point: AI only helps if data and CRM adoption are good. Best practice: train teams and align sales with marketing."},
+{id:"o11",kind:"user",tool:"Gig platform analysis (S24)",title:"Analyse Uber as a platform that uses AI.",read:"Uber uses algorithms; it does not sell AI.",plan:[
+"<b>Two sides:</b> riders and drivers.",
+"<b>Matching:</b> an algorithm with dynamic pricing (slide example).",
+"<b>Revenue:</b> commission on each trip.",
+"<b>Scaling:</b> network effects and data, asset light.",
+"<b>Risks:</b> worker rights and benefits, regulation, trust."],
+crit:"Critical point: the algorithm is the advantage, but it also raises fairness questions for drivers (ethics, S14)."},
+{id:"o12",kind:"dev",tool:"Culture types and ethics (S14)",title:"Describe the culture an AI lab needs, and the ethical limits it must keep.",read:"A firm that builds AI.",plan:[
+"<b>Five elements:</b> core values, mission, work environment, ethics and standards, traditions.",
+"<b>Type:</b> mainly innovative (risk tolerance, flexible), sometimes results oriented (fast releases).",
+"<b>Ethics vs culture:</b> culture is what people do; ethics is what they should do. A 'move fast' culture still needs limits on privacy, bias and safety.",
+"<b>Leaders:</b> the CEO is the cultural architect; behaviour matters more than the mission statement."],
+crit:"Critical point: competition pushes speed, ethics pushes care. Say how the firm should resolve that tension."},{id:"o13",kind:"dev",tool:"Talent strategy, employee lifecycle (S20)",title:"Design a talent strategy for a fast-growing AI startup that competes with Big Tech for engineers.",read:"A firm that builds AI. The question is HR: attract, develop, retain.",plan:[
+"<b>Define:</b> talent strategy = a systematic plan to attract, develop, retain and deploy talent aligned with business goals.",
+"<b>Walk the lifecycle:</b> Attract (EVP: mission, equity, research freedom; sourcing on GitHub, LinkedIn) → Recruit → Onboard (clear role, early wins) → Develop (mentoring, leadership training) → Retain (recognition, career progression) → Exit (alumni).",
+"<b>Framework:</b> use the High Impact Talent Management Framework: start from business alignment and workforce planning (critical roles, skills gaps), then acquisition, development, succession, rewards.",
+"<b>Measure:</b> turnover rate, satisfaction, training ROI; stay interviews and pulse surveys."],
+crit:"Critical point: it cannot outpay Big Tech, so the EVP (mission, culture, ownership) is the weapon. Value = (Knowledge + Skill) x Attitude: hire for attitude too."},
+{id:"o14",kind:"hr",tool:"Causes of attrition, retention drivers (S20)",title:"A company loses 30 % of its staff every year. Diagnose the problem and propose a plan.",read:"Any company; say which one you pick (e.g. a call centre or a delivery firm).",plan:[
+"<b>Diagnose with the 5 causes of attrition (slide 34):</b> lack of training, no development opportunities, limited career growth, toxic work culture, incompetent managers.",
+"<b>Find the stage</b> in the employee lifecycle where people leave (onboarding? after 2 years?).",
+"<b>Fix with retention drivers:</b> job satisfaction, career progression, work-life balance, recognition; tools: pulse surveys, stay interviews, feedback platforms.",
+"<b>Managers:</b> people leave managers; train them (Skill/Will, Goleman). Hold them to it with SIMPLE.",
+"<b>Measure:</b> turnover rate, absenteeism, satisfaction before and after."],
+crit:"Critical point: turnover has a cost (hiring, training, lost productivity). Link it to finance: lower turnover is a revenue and margin argument, not only an HR one."},
+{id:"o15",kind:"hr",tool:"Blake Mouton, Goleman, Skill/Will (S20)",title:"A new team leader must turn around an underperforming team. Which management and leadership styles should they use?",read:"State the situation you assume (team size, skill and will levels).",plan:[
+"<b>Blake Mouton:</b> diagnose where the old leader sat (e.g. Country Club: high people, low results, or Impoverished). Target Team Management (high, high).",
+"<b>Skill/Will per person:</b> low skill low will → Direct; high skill high will → Delegate; mixed cases → Motivate or Advise (say which slide you follow: they are swapped on slides 35 and 36).",
+"<b>Goleman:</b> Commanding only short term in a crisis; then Visionary ('Come with me') to set direction, Coaching ('Try this') to develop; avoid Pacesetting with a weak team.",
+"<b>Accountability:</b> SIMPLE: set expectations, invite commitment, measure progress, provide feedback, link to consequences, evaluate."],
+crit:"Critical point: no single best style. Good leaders switch style by situation and by person; the danger is staying in Commanding after the crisis."},
+{id:"o16",kind:"dev",tool:"Leading vs managing (S20)",title:"Does an AI company need more leaders or more managers?",read:"A firm that builds AI (OpenAI, Mistral). Say so first.",plan:[
+"<b>Leading:</b> vision and strategy, creating value, influence and inspiration, risk and change seekers, proactive, asks questions.",
+"<b>Managing:</b> policies and procedures, counting value, control, risk averse, plans detail, keeps the status quo.",
+"<b>Both:</b> accomplish a goal, explain vision, motivate, mobilize resources.",
+"<b>Apply:</b> research needs leaders (uncertainty, change); scaling, safety and compliance need managers (procedures, detail, measuring)."],
+crit:"Critical point: both. Early stage needs leaders; growth needs managers too, otherwise chaos (link to S23 scaling and to the OpenAI governance crisis, S11)."},
+{id:"o17",kind:"hr",tool:"Performance management (S20)",title:"Should a company replace annual reviews with continuous feedback and OKRs?",read:"Any company; pick one and name it.",plan:[
+"<b>Annual review pitfalls:</b> bias, outdated data, low engagement.",
+"<b>Alternatives:</b> continuous feedback, 360-degree feedback, OKRs, Balanced Scorecard.",
+"<b>Cycle:</b> goal setting → regular feedback → appraisal → rewards and recognition; link pay to performance (compensation and incentives).",
+"<b>Accountability:</b> SIMPLE model."],
+crit:"Critical point: continuous feedback costs manager time and can feel like surveillance; it works only if managers are trained (Skill/Will, Coaching style)."},
+{id:"o18",kind:"fin",tool:"Business model, revenue streams (S6, S24)",title:"How does a company create revenue? Compare three revenue models with examples.",read:"Answer as 'business model = how the company creates, delivers and captures value'.",plan:[
+"<b>Define</b> the business model (Business Model Canvas: value proposition, customer segments, channels, relationships, <b>revenue streams</b>, key resources, activities, partners, <b>cost structure</b>).",
+"<b>One-time sale / perpetual licence:</b> upfront payment plus maintenance; high initial cost for the client, uneven revenue for the vendor.",
+"<b>Subscription (SaaS, Netflix, Spotify):</b> recurring MRR/ARR, predictable revenue, higher CLV; risk: churn, constant need to deliver value.",
+"<b>Platform / gig (Uber):</b> commission on each match in a two-sided market; asset light, network effects.",
+"<b>Judge each</b> with unit economics: LTV vs CAC, margin, scalability."],
+crit:"Critical point: revenue is not profit. A model is good when revenue grows faster than costs (S23 Company B) and cash comes in on time (S19)."},
+{id:"o19",kind:"fin",tool:"Break-even, CVP (S19)",title:"A startup sells a product at 30 € with a variable cost of 10 € and fixed costs of 50,000 €. Analyse it.",read:"Semi-structured: calculate first, then comment.",plan:[
+"<b>Contribution margin</b> per unit = 30 − 10 = 20 €.",
+"<b>Break-even</b> = fixed costs / contribution = 50,000 / 20 = 2,500 units (revenue 75,000 €).",
+"<b>Levers:</b> raise price (demand risk), cut variable cost (suppliers), cut fixed costs, sell more (marketing, S16).",
+"<b>Cash vs profit:</b> even above break-even it can run out of cash (late receivables, inventory, credit terms)."],
+crit:"Critical point: break-even assumes a fixed price and constant costs; in reality volume discounts and price competition move both lines."},
+{id:"o20",kind:"fin",tool:"Growth vs scaling (S23)",title:"Two companies both grow revenue by 50 %. Why can one be a much better business?",read:"Use Romo's slide 12 example; reproduce the numbers.",plan:[
+"<b>Both:</b> revenue 100,000 → 150,000.",
+"<b>Company A (growth):</b> cost 80,000 → 120,000; EBITDA 20,000 → 30,000; margin 20 % → 20 %.",
+"<b>Company B (scaling):</b> cost 80,000 → 92,000; EBITDA 20,000 → 58,000; margin 20 % → 38.7 %.",
+"<b>Why:</b> growth = linear, more revenue needs proportionally more resources; scaling = exponential, extra revenue with minimal extra resources (software, platforms, processes).",
+"<b>Needs to scale:</b> planning, funding, systems, staff, processes, technology, partners."],
+crit:"Critical point: growth without scaling brings higher cost, debt and risk. Investors pay for margin expansion, not only for revenue growth."},
+{id:"o21",kind:"fin",tool:"Finance statements and ratios (S19)",title:"An investor looks at a company. Which financial statements and ratios should they read, and why?",read:"Pick a real company and name it.",plan:[
+"<b>Income statement:</b> revenue − COGS = gross profit − operating expenses = EBIT − interest and taxes = net income. EBITDA adds back depreciation and amortization.",
+"<b>Balance sheet:</b> assets = liabilities + equity.",
+"<b>Cash flow statement:</b> operating, investing, financing cash.",
+"<b>Ratios:</b> gross margin, net margin, ROA (net income / assets), ROE (net income / equity).",
+"<b>Financing:</b> shares (ownership, dividends) vs bonds (loan, fixed interest)."],
+crit:"Critical point: profit is not cash; a profitable company can fail on cash. Read all three statements together."}
+
+];
+
+const LS='bm-final-drill-v1';
+let S={v:1,q:{},star:{},open:{},runs:{}};
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const st=id=>S.q[id]||{w:0,r:0,last:null,t:0};
+const starred=id=>!!(S.star[id]&&S.star[id].on);
+const isWeak=q=>st(q.id).last==='w'||starred(q.id);
+try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&o.v===1)S=Object.assign(S,o)}catch(e){}
+function newer(a,b){return !a?b:!b?a:((b.t||0)>(a.t||0)?b:a)}
+function merge(a,b){const out={v:1,q:{},star:{},open:{},runs:{}};
+  for(const k of ['q','star','open']){const ids=new Set([...Object.keys(a[k]||{}),...Object.keys(b[k]||{})]);for(const id of ids)out[k][id]=newer(a[k]?.[id],b[k]?.[id])}
+  const rk=new Set([...Object.keys(a.runs||{}),...Object.keys(b.runs||{})]);for(const k of rk){const x=a.runs?.[k]||{},y=b.runs?.[k]||{};out.runs[k]={best:Math.max(x.best??-1,y.best??-1),tries:Math.max(x.tries||0,y.tries||0)};if(out.runs[k].best<0)delete out.runs[k].best}
+  return out}
+let store=null,timer=null,writing=Promise.resolve();
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){} if(!store)return;clearTimeout(timer);timer=setTimeout(()=>{const body=JSON.parse(JSON.stringify(S));writing=writing.then(()=>store.set(body)).then(()=>$('sync').textContent='saved to your account').catch(()=>$('sync').textContent='kept in this browser')},1000)}
+(async()=>{try{if(!window.claude||typeof window.claude.use!=='function')return;const[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!user)return;const uid=await user.id();if(!uid)return;store=db.doc('data/users/'+uid+'/bm-final-drill');const snap=await store.get();if(snap.exists){S=merge(S,snap.data());try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){};if(!$('home').hidden)renderHome();renderOpen()}else await store.set(JSON.parse(JSON.stringify(S)));$('sync').textContent='saved to your account'}catch(e){store=null}})();
+
+const EXAM=new Date('2026-12-11T12:00:00+01:00');
+function tick(){const ms=EXAM-Date.now();if(ms<=0){$('countdown').textContent='exam day';return}const h=Math.floor(ms/36e5),d=Math.floor(h/24);$('countdown').textContent=`final in ${d} d ${h%24} h`}
+tick();setInterval(tick,60000);
+
+const PER=8;
+function renderHome(){const box=$('sessions');box.innerHTML='';
+  for(const k of KEYS){const pool=Q.filter(q=>q.s===k),n=pool.length,known=pool.filter(q=>st(q.id).last==='r').length,fix=pool.filter(q=>st(q.id).last==='w').length;
+    const b=document.createElement('button');b.className='session';
+    const num=document.createElement('span');num.className='num';num.textContent='S'+k.slice(1);
+    const mid=document.createElement('span');const nm=document.createElement('span');nm.className='name';nm.textContent=SESSIONS[k];
+    const bar=document.createElement('span');bar.className='bar';bar.innerHTML=`<i style="width:${known/n*100}%"></i><i class="bad" style="width:${fix/n*100}%"></i>`;
+    mid.append(nm,bar);
+    const best=document.createElement('span');best.className='best';best.innerHTML=`${known}/${n} known${fix?`<br><span class="fix">${fix} to fix</span>`:''}`;
+    b.append(num,mid,best);b.addEventListener('click',()=>start({kind:'session',s:k}));box.appendChild(b)}
+  const w=Q.filter(isWeak).length;$('weak-n').textContent=w?`(${w})`:'';$('mode-weak').disabled=!w;
+  $('all-desc').textContent=`All ${Q.length} questions, shuffled`;
+  const m=S.runs.mix;if(m&&m.best!=null)$('mix-desc').textContent=`Best ${m.best}/20 in ${m.tries} ${m.tries===1?'run':'runs'}. Never-seen questions first.`}
+
+function pickSession(k){const pool=Q.filter(q=>q.s===k);const wrong=shuffle(pool.filter(q=>st(q.id).last==='w')),unseen=shuffle(pool.filter(q=>!st(q.id).last)),known=pool.filter(q=>st(q.id).last==='r').sort((a,b)=>(st(a.id).t||0)-(st(b.id).t||0));return shuffle([...wrong,...unseen,...known].slice(0,PER))}
+function buildMix(n){const seen=q=>{const s=st(q.id);return s.w+s.r};const rank=p=>shuffle(p).sort((x,y)=>(seen(x)>0)-(seen(y)>0)||(st(x.id).t||0)-(st(y.id).t||0));const queues=shuffle(KEYS).map(k=>rank(Q.filter(q=>q.s===k)));const list=[];while(list.length<n&&queues.some(q=>q.length))for(const qu of queues)if(qu.length&&list.length<n)list.push(qu.shift());return shuffle(list)}
+
+function buildPick(keys,n){const seen=q=>{const s=st(q.id);return s.w+s.r};const rank=p=>shuffle(p).sort((x,y)=>(seen(x)>0)-(seen(y)>0)||(st(x.id).t||0)-(st(y.id).t||0));const queues=shuffle(keys).map(k=>rank(Q.filter(q=>q.s===k)));const list=[];while(list.length<n&&queues.some(q=>q.length))for(const qu of queues)if(qu.length&&list.length<n)list.push(qu.shift());return shuffle(list)}
+let picked=new Set();try{picked=new Set(JSON.parse(localStorage.getItem('bm-picked')||'[]').filter(k=>KEYS.includes(k)))}catch(e){}
+function savePicked(){try{localStorage.setItem('bm-picked',JSON.stringify([...picked]))}catch(e){}}
+function renderChips(){const box=$('chips');box.innerHTML='';for(const k of KEYS){const b=document.createElement('button');b.className='chip';b.textContent='S'+k.slice(1);b.title=SESSIONS[k];b.setAttribute('aria-pressed',String(picked.has(k)));b.addEventListener('click',()=>{picked.has(k)?picked.delete(k):picked.add(k);savePicked();renderChips()});box.appendChild(b)}
+  const n=Q.filter(q=>picked.has(q.s)).length;$('pick-n').textContent=picked.size?`${picked.size} session${picked.size>1?'s':''} · ${n} questions in the pool`:'Pick at least one session';$('go10').disabled=$('go20').disabled=!picked.size}
+let run=null;
+function start(cfg){let list;
+  if(cfg.kind==='session')list=pickSession(cfg.s);
+  else if(cfg.kind==='mix')list=buildMix(20);
+  else if(cfg.kind==='pick')list=buildPick(cfg.keys,cfg.n);
+  else if(cfg.kind==='weak')list=shuffle(Q.filter(isWeak));
+  else if(cfg.kind==='all')list=shuffle(Q);
+  else if(cfg.kind==='custom')list=shuffle(Q.filter(q=>cfg.ids.includes(q.id)));
+  if(!list.length)return;
+  run={cfg,list,i:0,answers:[],label:cfg.kind==='session'?'S'+cfg.s.slice(1)+' · '+SESSIONS[cfg.s]:cfg.kind==='mix'?'Mixed 20':cfg.kind==='weak'?'Weak and starred':cfg.kind==='all'?'Everything':cfg.kind==='pick'?cfg.keys.map(k=>'S'+k.slice(1)).join(', ')+' · '+cfg.n+' questions':'Retry'};
+  show('quiz');ask()}
+function ask(){const q=run.list[run.i];run.order=shuffle(q.opts.map((_,k)=>k));
+  $('qlabel').textContent=`${run.label} · ${run.i+1} of ${run.list.length}${st(q.id).last==='w'?' · missed before':''}`;
+  $('pbar').style.width=(run.i/run.list.length*100)+'%';
+  $('stem').textContent=(run.cfg.kind==='session'?'':'(S'+q.s.slice(1)+') ')+q.stem;
+  const ul=$('opts');ul.innerHTML='';
+  run.order.forEach((oi,k)=>{const li=document.createElement('li');const b=document.createElement('button');b.className='opt';b.dataset.oi=oi;const l=document.createElement('span');l.className='l';l.textContent='ABCD'[k];const t=document.createElement('span');t.textContent=q.opts[oi];b.append(l,t);b.addEventListener('click',()=>answer(oi));li.appendChild(b);ul.appendChild(li)});
+  $('feedback').hidden=true;$('next').hidden=true;drawStar()}
+function answer(oi){const q=run.list[run.i];if(run.answers[run.i])return;const right=oi===q.a;run.answers[run.i]={q,oi,right};const e=st(q.id);S.q[q.id]={w:e.w+(right?0:1),r:e.r+(right?1:0),last:right?'r':'w',t:Date.now()};save();
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const v=+b.dataset.oi;if(v===q.a)b.classList.add('right');else if(v===oi)b.classList.add('wrong');else b.classList.add('dim')});
+  const f=$('feedback');f.hidden=false;f.className='feedback '+(right?'ok':'bad');$('verdict').textContent=right?'Correct':'Not quite';$('explain').textContent=q.e;
+  $('next').hidden=false;$('next').textContent=run.i+1<run.list.length?'Next':'See the score';$('next').focus()}
+function next(){if(!run.answers[run.i])return;run.i++;if(run.i>=run.list.length)finish();else ask()}
+function finish(){const total=run.list.length,score=run.answers.filter(a=>a&&a.right).length;
+  if(run.cfg.kind==='mix'){const r=S.runs.mix||{tries:0};r.tries=(r.tries||0)+1;if(r.best==null||score>r.best)r.best=score;S.runs.mix=r;save()}
+  $('rlabel').textContent=run.label;$('rscore').textContent=score;$('rof').textContent='/ '+total;
+  const pct=score/total;$('rverdict').textContent=pct===1?'Clean run.':pct>=.8?'Nearly there. Read the misses below once.':pct>=.5?'Halfway. Redo the misses now while they are fresh.':'Read the sheet for these sessions, then retry the misses.';
+  const flagged=run.answers.filter(a=>a&&(!a.right||starred(a.q.id)));run.retryIds=flagged.map(a=>a.q.id);$('retry').disabled=!flagged.length;
+  const box=$('misses');box.innerHTML='';
+  for(const m of flagged){const d=document.createElement('div');d.className='miss'+(m.right?' starred':'');
+    const qq=document.createElement('div');qq.className='q';qq.textContent=(starred(m.q.id)?'★ ':'')+'(S'+m.q.s.slice(1)+') '+m.q.stem;
+    const a=document.createElement('div');a.className='a';if(m.right){a.innerHTML='<span class="muted">Correct, starred.</span> '}else{a.textContent='You said: '+m.q.opts[m.oi]+'. '}const ab=document.createElement('b');ab.textContent='Answer: '+m.q.opts[m.q.a];a.appendChild(ab);
+    const e=document.createElement('div');e.className='e';e.textContent=m.q.e;d.append(qq,a,e);box.appendChild(d)}
+  show('results')}
+function drawStar(){const q=run&&run.list[run.i];if(!q)return;const on=starred(q.id);$('star').setAttribute('aria-pressed',String(on));$('star').textContent=on?'★ Starred':'☆ Star'}
+function toggleStar(){const q=run&&run.list[run.i];if(!q)return;S.star[q.id]={on:!starred(q.id),t:Date.now()};save();drawStar()}
+
+function renderOpen(){const box=$('openlist');box.innerHTML='';
+  const RANK=o=>['o13','o14','o15','o16','o17','o18','o19','o20','o21'].includes(o.id)?0:1;for(const o of [...OPEN].sort((a,b)=>RANK(a)-RANK(b))){const c=document.createElement('div');c.className='card';
+    const st0=S.open[o.id]?.v;
+    c.innerHTML=`<span class="tag ${o.kind==='dev'?'dev':'user'}">${({dev:'Builds AI',user:'Uses AI',hr:'HR',fin:'Finance and business model'})[o.kind]}</span><span class="tag tool"></span>${st0?`<span class="tag ${st0==='ok'?'dev':'user'}">${st0==='ok'?'Got it':'Review'}</span>`:''}<h3></h3><p class="muted read"></p><div class="row"><button class="btn primary rev">Show model plan</button></div><div class="model" hidden><ul></ul><div class="crit"></div><div class="row" style="margin-top:10px"><button class="btn ok">I had it</button><button class="btn rv">Needs review</button></div></div>`;
+    c.querySelector('.tag.tool').textContent=o.tool;c.querySelector('h3').textContent=o.title;c.querySelector('.read').textContent=o.read;
+    const ul=c.querySelector('ul');for(const p of o.plan){const li=document.createElement('li');li.innerHTML=p;ul.appendChild(li)}
+    c.querySelector('.crit').textContent=o.crit;
+    const model=c.querySelector('.model');c.querySelector('.rev').addEventListener('click',e=>{model.hidden=!model.hidden;e.target.textContent=model.hidden?'Show model plan':'Hide model plan'});
+    c.querySelector('.ok').addEventListener('click',()=>{S.open[o.id]={v:'ok',t:Date.now()};save();renderOpen()});
+    c.querySelector('.rv').addEventListener('click',()=>{S.open[o.id]={v:'rv',t:Date.now()};save();renderOpen()});
+    box.appendChild(c)}}
+
+function show(id){for(const s of ['home','quiz','results','open','tips'])$(s).hidden=s!==id;const tab=['open','tips'].includes(id)?id:'home';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));if(id==='home')renderHome();window.scrollTo({top:0})}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+$('mode-mix').addEventListener('click',()=>start({kind:'mix'}));
+$('mode-weak').addEventListener('click',()=>start({kind:'weak'}));
+document.querySelectorAll('.quick [data-g]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.g;if(g==='none')picked.clear();else if(g==='all')KEYS.forEach(k=>picked.add(k));else{const[a,z]=g.split('-').map(Number);KEYS.forEach(k=>{const n=Number(k.slice(1));if(n>=a&&n<=z)picked.add(k)})}savePicked();renderChips()}));
+$('go10').addEventListener('click',()=>start({kind:'pick',keys:KEYS.filter(k=>picked.has(k)),n:10}));
+$('go20').addEventListener('click',()=>start({kind:'pick',keys:KEYS.filter(k=>picked.has(k)),n:20}));
+renderChips();
+$('mode-all').addEventListener('click',()=>start({kind:'all'}));
+$('next').addEventListener('click',next);$('star').addEventListener('click',toggleStar);
+$('quit').addEventListener('click',()=>show('home'));$('back').addEventListener('click',()=>show('home'));
+$('again').addEventListener('click',()=>start(run.cfg));$('retry').addEventListener('click',()=>start({kind:'custom',ids:run.retryIds}));
+document.addEventListener('keydown',e=>{if($('quiz').hidden)return;const k=e.key.toLowerCase();if(k==='s'){e.preventDefault();toggleStar();return}
+  const idx='1234'.indexOf(k)>=0?'1234'.indexOf(k):'abcd'.indexOf(k);
+  if(idx>=0&&idx<run.order.length&&!run.answers[run.i]){e.preventDefault();answer(run.order[idx])}else if(e.key==='Enter'&&run.answers[run.i]){e.preventDefault();next()}});
+renderHome();renderOpen();
+</script>
